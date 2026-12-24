@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none" role="img" aria-label="Logo OB-DPR">
+  <rect x="2" y="2" width="40" height="40" rx="11" fill="#217D5B" />
+  <path d="M12 22C12 16.477 16.477 12 22 12C27.523 12 32 16.477 32 22C32 27.523 27.523 32 22 32" stroke="#AAF0D1" stroke-width="2.75" stroke-linecap="round" />
+  <circle cx="22" cy="22" r="5" fill="#FFFFFF" />
+  <path d="M13 30.5L18.5 25" stroke="#AAF0D1" stroke-width="2.75" stroke-linecap="round" />
+</svg>
