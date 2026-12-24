@@ -3,983 +3,1118 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OB-DPR Official Portal</title>
+    <title>OB-DPR — Obrolan Banser Daerah Pinggiran Rel</title>
     <meta
       name="description"
       content="OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual."
     />
-    <meta property="og:title" content="OB-DPR Official Portal" />
+    <meta property="og:title" content="OB-DPR — Obrolan Banser Daerah Pinggiran Rel" />
     <meta
       property="og:description"
       content="OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="/assets/logo/ob-dpr-logo.svg" />
+    <link rel="icon" type="image/jpeg" href="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg" />
 
-    <!-- Google Fonts: Poppins (Headings) & Inter (Body) -->
+    <!-- Editorial Typography: Fraunces (Display Serif), Plus Jakarta Sans (Body), IBM Plex Mono (Meta) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Main Vanilla Stylesheet -->
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
     <!-- =========================================================
-         NAVIGATION BAR (STICKY)
+         PUBLIC SITE WRAPPER (Hidden when #admin view is active)
     ========================================================== -->
-    <header class="site-header" id="siteHeader">
-      <div class="container header-inner">
-        <!-- EDIT BRAND LOGO HERE -->
-        <a href="#home" class="brand-link" aria-label="OB-DPR Beranda">
-          <img
-            src="/assets/logo/ob-dpr-logo.svg"
-            alt="Logo OB-DPR"
-            class="brand-logo"
-            width="36"
-            height="36"
-          />
-          <span class="brand-name">OB-DPR</span>
-        </a>
+    <div id="publicSite">
+      <!-- 3-ZONE FOREST TOP BAR -->
+      <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+          <a href="#home" class="brand-link" aria-label="OB-DPR Beranda">
+            <span class="brand-logo-wrap">
+              <img
+                src="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg"
+                alt="Logo OB-DPR — Obrolan Daerah Pinggiran Rel"
+                class="brand-logo"
+              />
+            </span>
+          </a>
 
-        <!-- EDIT MENU NAVIGATION HERE -->
-        <nav class="main-nav" id="mainNav" aria-label="Navigasi Utama">
-          <ul class="nav-list">
-            <li><a href="#home" class="nav-link is-active">Home</a></li>
-            <li><a href="#about" class="nav-link">About</a></li>
-            <li><a href="#services" class="nav-link">Services</a></li>
-            <li><a href="#program" class="nav-link">Program</a></li>
-            <li><a href="#gallery" class="nav-link">Gallery</a></li>
-            <li><a href="#contact" class="nav-link">Contact</a></li>
-          </ul>
-          <a href="#contact" class="btn btn-primary nav-mobile-cta">Hubungi Kami</a>
-        </nav>
+          <nav class="main-nav" id="mainNav" aria-label="Navigasi Utama">
+            <ul class="nav-list">
+              <li><a href="#home" class="nav-link is-active">Beranda</a></li>
+              <li><a href="#program" class="nav-link">Berita</a></li>
+              <li><a href="#about" class="nav-link">Tentang</a></li>
+              <li><a href="#gallery" class="nav-link">Galeri</a></li>
+              <li><a href="#contact" class="nav-link">Kontak</a></li>
+            </ul>
+            <a href="#admin" class="btn btn-amber nav-mobile-cta" data-open-admin>
+              Login Admin
+            </a>
+          </nav>
 
-        <div class="header-actions">
-          <a href="#contact" class="btn btn-primary header-cta">Hubungi Kami</a>
-
-          <button
-            type="button"
-            class="hamburger-btn"
-            id="hamburgerBtn"
-            aria-label="Buka menu navigasi"
-            aria-expanded="false"
-            aria-controls="mainNav"
-          >
-            <span class="hamburger-bar" aria-hidden="true"></span>
-            <span class="hamburger-bar" aria-hidden="true"></span>
-            <span class="hamburger-bar" aria-hidden="true"></span>
-          </button>
+          <div class="header-actions">
+            <a href="#admin" class="btn btn-header-admin" data-open-admin>
+              Admin
+            </a>
+            <button
+              type="button"
+              class="hamburger-btn"
+              id="hamburgerBtn"
+              aria-label="Buka menu navigasi"
+              aria-expanded="false"
+              aria-controls="mainNav"
+            >
+              <span class="hamburger-bar" aria-hidden="true"></span>
+              <span class="hamburger-bar" aria-hidden="true"></span>
+              <span class="hamburger-bar" aria-hidden="true"></span>
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <main id="main-content">
-      <!-- =========================================================
-           HERO SECTION
-      ========================================================== -->
-      <section class="hero-section" id="home" aria-labelledby="hero-heading">
-        <div class="hero-bg-shape" aria-hidden="true"></div>
-        <div class="container hero-grid">
-          <!-- EDIT HERO CONTENT HERE -->
-          <div class="hero-content">
-            <p class="section-eyebrow hero-fade">OB-DPR · Situs Resmi</p>
-            <h1 id="hero-heading" class="hero-title hero-fade">
-              [TULIS HEADLINE UTAMA OB&#8209;DPR DI SINI]
+      <main id="main-content">
+        <!-- =========================================================
+             HERO — SAIDWELL-INSPIRED DEEP FOREST EDITORIAL BAND
+        ========================================================== -->
+        <section class="hero-section" id="home" aria-labelledby="hero-heading">
+          <div class="container hero-centered">
+            <p class="hero-eyebrow">OB-DPR · Blogger &amp; Media Elektronik</p>
+            <h1 id="hero-heading" class="hero-title">
+              Ngobrol Santai, Informasi Tetap
+              <em>Terpercaya &amp; Aktual</em>
             </h1>
-            <p class="hero-subtitle hero-slide-up">
+            <p class="hero-subtitle">
               OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual.
             </p>
             <div class="hero-actions">
-              <a href="#about" class="btn btn-primary btn-lg hero-stagger-1">
-                Pelajari Lebih Lanjut
+              <a href="#program" class="btn btn-amber btn-lg">
+                Baca Berita Terbaru
               </a>
-              <a href="#contact" class="btn btn-outline btn-lg hero-stagger-2">
-                Hubungi Kami
-              </a>
-            </div>
-          </div>
-
-          <div class="hero-visual-wrapper">
-            <div class="hero-accent-frame" aria-hidden="true"></div>
-            <figure class="hero-media-frame media-fallback">
-              <img
-                src="/src/assets/images/ob_dpr_hero_visual_1797768249964.jpg"
-                alt="Visual utama ruang arsitektur modern OB-DPR bernuansa hijau mint"
-                class="hero-image"
-                referrerpolicy="no-referrer"
-                width="960"
-                height="540"
-              />
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           ABOUT SECTION
-      ========================================================== -->
-      <section class="section about-section" id="about" aria-labelledby="about-heading">
-        <div class="container about-grid">
-          <div class="about-media reveal">
-            <figure class="about-image-frame media-fallback">
-              <img
-                src="/src/assets/images/ob_dpr_about_visual_1797768251321.jpg"
-                alt="Ilustrasi lingkungan kerja kolaboratif OB-DPR"
-                class="about-image"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-                width="800"
-                height="600"
-              />
-            </figure>
-          </div>
-
-          <!-- EDIT ABOUT CONTENT HERE -->
-          <div class="about-content reveal">
-            <p class="section-eyebrow">Tentang Kami</p>
-            <h2 id="about-heading" class="section-title">[JUDUL TENTANG OB&#8209;DPR]</h2>
-            <p class="about-description">
-              OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual.
-            </p>
-
-            <div class="vision-mission-stack">
-              <div class="vm-block">
-                <h3 class="vm-heading">Visi</h3>
-                <p class="vm-text">
-                  [TULIS VISI RESMI OB-DPR DI SINI SECARA SINGKAT, JELAS, DAN TERUKUR.]
-                </p>
-              </div>
-
-              <div class="vm-block">
-                <h3 class="vm-heading">Misi</h3>
-                <ol class="mission-list">
-                  <li>[TULIS POIN MISI OB-DPR 01 DI SINI.]</li>
-                  <li>[TULIS POIN MISI OB-DPR 02 DI SINI.]</li>
-                  <li>[TULIS POIN MISI OB-DPR 03 DI SINI.]</li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           SERVICES / FEATURE SECTION
-      ========================================================== -->
-      <section
-        class="section section-alt services-section"
-        id="services"
-        aria-labelledby="services-heading"
-      >
-        <div class="container">
-          <header class="section-header reveal">
-            <p class="section-eyebrow">Layanan &amp; Pilar Utama</p>
-            <h2 id="services-heading" class="section-title">
-              [JUDUL LAYANAN &amp; FITUR UTAMA OB-DPR]
-            </h2>
-            <p class="section-lead">
-              [TULIS RINGKASAN LAYANAN ATAU PROGRAM UNGGULAN OB-DPR DI SINI.]
-            </p>
-          </header>
-
-          <!-- EDIT FEATURE CARDS HERE -->
-          <div class="services-grid">
-            <article class="feature-card reveal">
-              <div class="feature-card-top">
-                <div class="feature-icon-box" aria-hidden="true">
-                  <img
-                    src="/assets/icons/feature-01.svg"
-                    alt=""
-                    class="feature-icon"
-                    width="28"
-                    height="28"
-                  />
-                </div>
-                <span class="feature-index">01</span>
-              </div>
-              <h3 class="feature-title">[FEATURE 01]</h3>
-              <p class="feature-desc">
-                [TULIS DESKRIPSI SINGKAT LAYANAN ATAU FITUR 01 OB-DPR DI SINI.]
-              </p>
-              <button
-                type="button"
-                class="text-action-btn js-open-feature"
-                data-feature-id="feature-01"
-              >
-                Lihat Detail
-                <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-              </button>
-            </article>
-
-            <article class="feature-card reveal">
-              <div class="feature-card-top">
-                <div class="feature-icon-box" aria-hidden="true">
-                  <img
-                    src="/assets/icons/feature-02.svg"
-                    alt=""
-                    class="feature-icon"
-                    width="28"
-                    height="28"
-                  />
-                </div>
-                <span class="feature-index">02</span>
-              </div>
-              <h3 class="feature-title">[FEATURE 02]</h3>
-              <p class="feature-desc">
-                [TULIS DESKRIPSI SINGKAT LAYANAN ATAU FITUR 02 OB-DPR DI SINI.]
-              </p>
-              <button
-                type="button"
-                class="text-action-btn js-open-feature"
-                data-feature-id="feature-02"
-              >
-                Lihat Detail
-                <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-              </button>
-            </article>
-
-            <article class="feature-card reveal">
-              <div class="feature-card-top">
-                <div class="feature-icon-box" aria-hidden="true">
-                  <img
-                    src="/assets/icons/feature-03.svg"
-                    alt=""
-                    class="feature-icon"
-                    width="28"
-                    height="28"
-                  />
-                </div>
-                <span class="feature-index">03</span>
-              </div>
-              <h3 class="feature-title">[FEATURE 03]</h3>
-              <p class="feature-desc">
-                [TULIS DESKRIPSI SINGKAT LAYANAN ATAU FITUR 03 OB-DPR DI SINI.]
-              </p>
-              <button
-                type="button"
-                class="text-action-btn js-open-feature"
-                data-feature-id="feature-03"
-              >
-                Lihat Detail
-                <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-              </button>
-            </article>
-
-            <article class="feature-card reveal">
-              <div class="feature-card-top">
-                <div class="feature-icon-box" aria-hidden="true">
-                  <img
-                    src="/assets/icons/feature-04.svg"
-                    alt=""
-                    class="feature-icon"
-                    width="28"
-                    height="28"
-                  />
-                </div>
-                <span class="feature-index">04</span>
-              </div>
-              <h3 class="feature-title">[FEATURE 04]</h3>
-              <p class="feature-desc">
-                [TULIS DESKRIPSI SINGKAT LAYANAN ATAU FITUR 04 OB-DPR DI SINI.]
-              </p>
-              <button
-                type="button"
-                class="text-action-btn js-open-feature"
-                data-feature-id="feature-04"
-              >
-                Lihat Detail
-                <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-              </button>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           PROGRAM / INFORMATION SECTION
-      ========================================================== -->
-      <section class="section program-section" id="program" aria-labelledby="program-heading">
-        <div class="container">
-          <div class="section-header-row reveal">
-            <div class="section-header-left">
-              <p class="section-eyebrow">Program &amp; Informasi</p>
-              <h2 id="program-heading" class="section-title">
-                [JUDUL KEGIATAN &amp; INFORMASI TERBARU OB-DPR]
-              </h2>
-            </div>
-
-            <div class="filter-bar" role="group" aria-label="Filter kategori program">
-              <button type="button" class="filter-btn is-active" data-program-filter="all">
-                Semua
-              </button>
-              <button type="button" class="filter-btn" data-program-filter="kegiatan">
-                Kegiatan
-              </button>
-              <button type="button" class="filter-btn" data-program-filter="program">
-                Program
-              </button>
-              <button type="button" class="filter-btn" data-program-filter="informasi">
-                Informasi
-              </button>
-            </div>
-          </div>
-
-          <!-- EDIT PROGRAM CARDS HERE -->
-          <div class="program-grid" id="programGrid">
-            <article class="program-card reveal" data-category="kegiatan" data-program-id="program-01">
-              <div class="program-thumb media-fallback">
-                <img
-                  src="/src/assets/images/ob_dpr_program_01_1797768252709.jpg"
-                  alt="Thumbnail kegiatan 01 OB-DPR"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                  width="640"
-                  height="480"
-                />
-              </div>
-              <div class="program-body">
-                <p class="meta-line">
-                  <span>[KATEGORI: KEGIATAN]</span>
-                  <span aria-hidden="true">&middot;</span>
-                  <time datetime="2026-05-12">[TANGGAL 01]</time>
-                </p>
-                <h3 class="program-title">[JUDUL PROGRAM ATAU KEGIATAN 01 OB-DPR]</h3>
-                <p class="program-desc">
-                  [TULIS RINGKASAN KEGIATAN ATAU BERITA TERBARU 01 OB-DPR DI SINI.]
-                </p>
-                <div class="program-footer">
-                  <button
-                    type="button"
-                    class="text-action-btn js-open-program"
-                    data-program-id="program-01"
-                  >
-                    Baca Selengkapnya
-                    <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="bookmark-btn js-bookmark-program"
-                    data-program-id="program-01"
-                    aria-pressed="false"
-                    aria-label="Simpan Program 01"
-                  >
-                    Simpan
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article class="program-card reveal" data-category="program" data-program-id="program-02">
-              <div class="program-thumb media-fallback">
-                <img
-                  src="/src/assets/images/ob_dpr_program_02_1797768254010.jpg"
-                  alt="Thumbnail program 02 OB-DPR"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                  width="640"
-                  height="480"
-                />
-              </div>
-              <div class="program-body">
-                <p class="meta-line">
-                  <span>[KATEGORI: PROGRAM]</span>
-                  <span aria-hidden="true">&middot;</span>
-                  <time datetime="2026-06-04">[TANGGAL 02]</time>
-                </p>
-                <h3 class="program-title">[JUDUL PROGRAM ATAU KEGIATAN 02 OB-DPR]</h3>
-                <p class="program-desc">
-                  [TULIS RINGKASAN KEGIATAN ATAU BERITA TERBARU 02 OB-DPR DI SINI.]
-                </p>
-                <div class="program-footer">
-                  <button
-                    type="button"
-                    class="text-action-btn js-open-program"
-                    data-program-id="program-02"
-                  >
-                    Baca Selengkapnya
-                    <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="bookmark-btn js-bookmark-program"
-                    data-program-id="program-02"
-                    aria-pressed="false"
-                    aria-label="Simpan Program 02"
-                  >
-                    Simpan
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article class="program-card reveal" data-category="informasi" data-program-id="program-03">
-              <div class="program-thumb media-fallback">
-                <img
-                  src="/src/assets/images/ob_dpr_program_03_1797768252825.jpg"
-                  alt="Thumbnail informasi 03 OB-DPR"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                  width="640"
-                  height="480"
-                />
-              </div>
-              <div class="program-body">
-                <p class="meta-line">
-                  <span>[KATEGORI: INFORMASI]</span>
-                  <span aria-hidden="true">&middot;</span>
-                  <time datetime="2026-07-19">[TANGGAL 03]</time>
-                </p>
-                <h3 class="program-title">[JUDUL PROGRAM ATAU KEGIATAN 03 OB-DPR]</h3>
-                <p class="program-desc">
-                  [TULIS RINGKASAN KEGIATAN ATAU BERITA TERBARU 03 OB-DPR DI SINI.]
-                </p>
-                <div class="program-footer">
-                  <button
-                    type="button"
-                    class="text-action-btn js-open-program"
-                    data-program-id="program-03"
-                  >
-                    Baca Selengkapnya
-                    <span class="arrow-icon" aria-hidden="true">&rarr;</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="bookmark-btn js-bookmark-program"
-                    data-program-id="program-03"
-                    aria-pressed="false"
-                    aria-label="Simpan Program 03"
-                  >
-                    Simpan
-                  </button>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           STUDIO VISUAL OB-DPR (EDITABLE SVG LAYERS + FIREBASE AUTH)
-      ========================================================== -->
-      <section
-        class="section section-alt studio-section"
-        id="studio"
-        aria-labelledby="studio-heading"
-      >
-        <div class="container">
-          <!-- EDIT STUDIO VISUAL CONTENT HERE -->
-          <div class="studio-header-row reveal">
-            <div class="section-header-left">
-              <p class="section-eyebrow">Studio Visual &amp; Akun Anggota</p>
-              <h2 id="studio-heading" class="section-title">
-                Editor Lapisan SVG OB-DPR
-              </h2>
-              <p class="section-lead">
-                Sesuaikan visual berlapis (toggle &amp; susun ulang lapisan, ubah teks secara langsung, atur palet warna, ekspor .SVG, dan simpan ke akun Firebase).
-              </p>
-            </div>
-
-            <div class="auth-panel" id="authPanel">
-              <div class="auth-signed-out" id="authSignedOut">
-                <button type="button" class="btn btn-outline" id="googleSignInBtn">
-                  Masuk dengan Google
-                </button>
-              </div>
-              <div class="auth-signed-in" id="authSignedIn" hidden>
-                <img
-                  src="/assets/logo/ob-dpr-logo.svg"
-                  alt="Foto profil pengguna"
-                  class="auth-avatar"
-                  id="authAvatar"
-                  width="36"
-                  height="36"
-                  referrerpolicy="no-referrer"
-                />
-                <div class="auth-user-meta">
-                  <span class="auth-user-name" id="authUserName">Pengguna</span>
-                  <span class="auth-user-sub" id="authBookmarkSummary">0 program tersimpan</span>
-                </div>
-                <button type="button" class="btn btn-subtle" id="googleSignOutBtn">
-                  Keluar
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="studio-workspace reveal">
-            <!-- Left: Template Picker, AI Generator & Live SVG Canvas -->
-            <div class="studio-stage-column">
-              <div class="studio-toolbar">
-                <div class="template-tabs" role="group" aria-label="Pilih template visual berlapis">
-                  <button type="button" class="filter-btn is-active" data-svg-template="emblem">
-                    Emblem OB-DPR
-                  </button>
-                  <button type="button" class="filter-btn" data-svg-template="banner">
-                    Banner Program
-                  </button>
-                  <button type="button" class="filter-btn" data-svg-template="infographic">
-                    Infografis Mint
-                  </button>
-                </div>
-
-                <button type="button" class="btn btn-subtle" id="resetSvgBtn">
-                  Reset Template
-                </button>
-              </div>
-
-              <form class="ai-layer-form" id="aiLayerForm" novalidate>
-                <label for="aiLayerPrompt" class="sr-only">
-                  Deskripsi grafis berlapis SVG
-                </label>
-                <input
-                  type="text"
-                  id="aiLayerPrompt"
-                  name="prompt"
-                  class="form-input"
-                  maxlength="500"
-                  placeholder="Deskripsikan grafis berlapis (contoh: Emblem mint OB-DPR)"
-                />
-                <button type="submit" class="btn btn-primary" id="aiLayerSubmitBtn">
-                  Buat Lapisan AI
-                </button>
-              </form>
-              <p class="studio-feedback" id="studioFeedback" role="status" aria-live="polite"></p>
-
-              <div class="svg-canvas-frame" id="svgCanvasFrame" data-testid="svg-canvas-frame">
-                <div class="svg-stage" id="svgStage" aria-label="Pratinjau SVG yang dapat diedit"></div>
-              </div>
-
-              <div class="studio-save-bar">
-                <label for="projectTitleInput" class="sr-only">Judul proyek SVG</label>
-                <input
-                  type="text"
-                  id="projectTitleInput"
-                  class="form-input"
-                  maxlength="120"
-                  value="Emblem Identitas OB-DPR"
-                  placeholder="Nama proyek visual..."
-                />
-                <button type="button" class="btn btn-outline" id="saveProjectCloudBtn">
-                  Simpan ke Cloud
-                </button>
-                <button type="button" class="btn btn-primary" id="exportSvgBtn">
-                  Ekspor .SVG
-                </button>
-              </div>
-            </div>
-
-            <!-- Right: Layer Controls, Live Text/Color Editor & Saved Projects -->
-            <aside class="studio-inspector-column" aria-label="Panel Inspektor Lapisan SVG">
-              <div class="inspector-panel">
-                <div class="inspector-header">
-                  <h3 class="inspector-title">Daftar Lapisan</h3>
-                  <span class="inspector-count" id="layerCountLabel">0 lapisan</span>
-                </div>
-                <ul class="layer-list" id="layerList" data-testid="layer-list"></ul>
-              </div>
-
-              <div class="inspector-panel">
-                <h3 class="inspector-title">Edit Teks &amp; Warna</h3>
-                <div class="inspector-group">
-                  <label for="layerColorPicker" class="inspector-label">
-                    Warna Lapisan Aktif (<span id="activeLayerName">-</span>)
-                  </label>
-                  <div class="color-controls">
-                    <input
-                      type="color"
-                      id="layerColorPicker"
-                      class="color-picker-input"
-                      value="#3EB489"
-                      aria-label="Pilih warna lapisan aktif"
-                    />
-                    <div class="swatch-row" role="group" aria-label="Palet warna cepat OB-DPR">
-                      <button type="button" class="color-swatch" data-swatch="#3EB489" style="background-color: #3EB489;" aria-label="Warna Mint Utama"></button>
-                      <button type="button" class="color-swatch" data-swatch="#217D5B" style="background-color: #217D5B;" aria-label="Warna Mint Gelap"></button>
-                      <button type="button" class="color-swatch" data-swatch="#AAF0D1" style="background-color: #AAF0D1;" aria-label="Warna Soft Mint"></button>
-                      <button type="button" class="color-swatch" data-swatch="#26332E" style="background-color: #26332E;" aria-label="Warna Gelap Teks"></button>
-                      <button type="button" class="color-swatch" data-swatch="#FFFFFF" style="background-color: #FFFFFF;" aria-label="Warna Putih"></button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="inspector-group">
-                  <p class="inspector-label">Teks dalam SVG (Edit Langsung)</p>
-                  <div class="text-nodes-list" id="textNodesList" data-testid="text-nodes-list"></div>
-                </div>
-              </div>
-
-              <div class="inspector-panel">
-                <div class="inspector-header">
-                  <h3 class="inspector-title">Proyek Tersimpan</h3>
-                  <span class="inspector-count" id="savedProjectsCount">0</span>
-                </div>
-                <div class="saved-projects-list" id="savedProjectsList">
-                  <p class="empty-hint">Masuk dengan Google untuk menyimpan dan memuat proyek lapisan SVG Anda.</p>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           GALLERY SECTION
-      ========================================================== -->
-      <section class="section gallery-section" id="gallery" aria-labelledby="gallery-heading">
-        <div class="container">
-          <header class="section-header reveal">
-            <p class="section-eyebrow">Dokumentasi</p>
-            <h2 id="gallery-heading" class="section-title">[JUDUL GALERI DOKUMENTASI OB-DPR]</h2>
-            <p class="section-lead">
-              [TULIS DESKRIPSI SINGKAT GALERI DOKUMENTASI KEGIATAN OB-DPR DI SINI.]
-            </p>
-          </header>
-
-          <!-- EDIT GALLERY IMAGES HERE -->
-          <div class="gallery-grid" id="galleryGrid">
-            <button
-              type="button"
-              class="gallery-item reveal"
-              data-gallery-index="0"
-              aria-label="Buka pratinjau [DOKUMENTASI 01]"
-            >
-              <img
-                src="/src/assets/images/ob_dpr_hero_visual_1797768249964.jpg"
-                alt="Dokumentasi 01 — Ruang atrium modern OB-DPR"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              />
-              <span class="gallery-overlay">
-                <span class="gallery-caption-title">[JUDUL DOKUMENTASI 01]</span>
-                <span class="gallery-caption-sub">[KETERANGAN SINGKAT 01]</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="gallery-item reveal"
-              data-gallery-index="1"
-              aria-label="Buka pratinjau [DOKUMENTASI 02]"
-            >
-              <img
-                src="/src/assets/images/ob_dpr_about_visual_1797768251321.jpg"
-                alt="Dokumentasi 02 — Ruang rapat kolaboratif OB-DPR"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              />
-              <span class="gallery-overlay">
-                <span class="gallery-caption-title">[JUDUL DOKUMENTASI 02]</span>
-                <span class="gallery-caption-sub">[KETERANGAN SINGKAT 02]</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="gallery-item reveal"
-              data-gallery-index="2"
-              aria-label="Buka pratinjau [DOKUMENTASI 03]"
-            >
-              <img
-                src="/src/assets/images/ob_dpr_program_01_1797768252709.jpg"
-                alt="Dokumentasi 03 — Forum seminar OB-DPR"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              />
-              <span class="gallery-overlay">
-                <span class="gallery-caption-title">[JUDUL DOKUMENTASI 03]</span>
-                <span class="gallery-caption-sub">[KETERANGAN SINGKAT 03]</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="gallery-item reveal"
-              data-gallery-index="3"
-              aria-label="Buka pratinjau [DOKUMENTASI 04]"
-            >
-              <img
-                src="/src/assets/images/ob_dpr_program_02_1797768254010.jpg"
-                alt="Dokumentasi 04 — Sesi riset dan perumusan OB-DPR"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              />
-              <span class="gallery-overlay">
-                <span class="gallery-caption-title">[JUDUL DOKUMENTASI 04]</span>
-                <span class="gallery-caption-sub">[KETERANGAN SINGKAT 04]</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="gallery-item reveal"
-              data-gallery-index="4"
-              aria-label="Buka pratinjau [DOKUMENTASI 05]"
-            >
-              <img
-                src="/src/assets/images/ob_dpr_program_03_1797768252825.jpg"
-                alt="Dokumentasi 05 — Lingkungan plaza hijau OB-DPR"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              />
-              <span class="gallery-overlay">
-                <span class="gallery-caption-title">[JUDUL DOKUMENTASI 05]</span>
-                <span class="gallery-caption-sub">[KETERANGAN SINGKAT 05]</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              class="gallery-item reveal"
-              data-gallery-index="5"
-              aria-label="Buka pratinjau [DOKUMENTASI 06]"
-            >
-              <img
-                src="/src/assets/images/ob_dpr_gallery_06_1797768255319.jpg"
-                alt="Dokumentasi 06 — Galeri lobi utama OB-DPR"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              />
-              <span class="gallery-overlay">
-                <span class="gallery-caption-title">[JUDUL DOKUMENTASI 06]</span>
-                <span class="gallery-caption-sub">[KETERANGAN SINGKAT 06]</span>
-              </span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           CALL TO ACTION SECTION
-      ========================================================== -->
-      <section class="section cta-section" id="cta" aria-labelledby="cta-heading">
-        <div class="container">
-          <!-- EDIT CTA CONTENT HERE -->
-          <div class="cta-banner reveal">
-            <div class="cta-content">
-              <h2 id="cta-heading" class="cta-title">[TULIS KALIMAT AJAKAN OB-DPR]</h2>
-              <p class="cta-desc">[TULIS DESKRIPSI AJAKAN]</p>
-            </div>
-            <div class="cta-action">
-              <a href="#contact" class="btn btn-white btn-lg">Hubungi Kami</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================================
-           CONTACT SECTION
-      ========================================================== -->
-      <section class="section section-alt contact-section" id="contact" aria-labelledby="contact-heading">
-        <div class="container contact-grid">
-          <!-- EDIT CONTACT INFORMATION HERE -->
-          <div class="contact-info reveal">
-            <p class="section-eyebrow">Hubungi Kami</p>
-            <h2 id="contact-heading" class="section-title">[JUDUL KONTAK OB-DPR]</h2>
-            <p class="contact-intro">
-              [TULIS KALIMAT PENGANTAR KONTAK RESMI OB-DPR DI SINI.]
-            </p>
-
-            <dl class="contact-details-list">
-              <div class="contact-detail-item">
-                <dt>Alamat</dt>
-                <dd>[TULIS ALAMAT LENGKAP KANTOR OB-DPR DI SINI]</dd>
-              </div>
-              <div class="contact-detail-item">
-                <dt>Email</dt>
-                <dd><a href="mailto:infokomjakartaselatan@gmail.com">infokomjakartaselatan@gmail.com</a></dd>
-              </div>
-              <div class="contact-detail-item">
-                <dt>Telepon</dt>
-                <dd><a href="tel:+62881023539243">+62 881-0235-39243</a></dd>
-              </div>
-              <!-- EDIT WHATSAPP LIVE NUMBER & MESSAGE HERE -->
-              <div class="contact-detail-item">
-                <dt>WhatsApp Live</dt>
-                <dd>
-                  <a
-                    href="https://wa.me/62881023539243?text=Halo%20OB-DPR%2C%20saya%20ingin%20bertanya%20mengenai%20informasi%20dan%20layanan%20OB-DPR."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-whatsapp-link
-                    class="whatsapp-inline-link"
-                  >
-                    +62 881-0235-39243 (Chat langsung)
-                  </a>
-                </dd>
-              </div>
-              <div class="contact-detail-item">
-                <dt>Jam Operasional</dt>
-                <dd>[Senin – Jumat, 08.00 – 17.00 WIB]</dd>
-              </div>
-            </dl>
-
-            <div class="inquiry-history-box" id="inquiryHistoryBox">
-              <div class="inspector-header">
-                <h3 class="inspector-title">Riwayat Pesan Anda</h3>
-                <span class="inspector-count" id="inquiryCountLabel">0</span>
-              </div>
-              <div id="inquiryHistoryList" class="saved-projects-list">
-                <p class="empty-hint">Masuk dengan Google agar pesan yang Anda kirim tersimpan otomatis di akun Anda.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="contact-form-card reveal">
-            <h3 class="form-card-title">Kirim Pesan</h3>
-            <form id="contactForm" class="contact-form" novalidate>
-              <div class="form-field">
-                <label for="contactName" class="form-label">Nama Lengkap</label>
-                <input
-                  type="text"
-                  id="contactName"
-                  name="senderName"
-                  class="form-input"
-                  required
-                  minlength="2"
-                  maxlength="120"
-                  placeholder="Masukkan nama lengkap Anda"
-                />
-                <span class="field-error" id="errorSenderName" aria-live="polite"></span>
-              </div>
-
-              <div class="form-field">
-                <label for="contactEmail" class="form-label">Alamat Email</label>
-                <input
-                  type="email"
-                  id="contactEmail"
-                  name="senderEmail"
-                  class="form-input"
-                  required
-                  maxlength="160"
-                  placeholder="nama@domain.com"
-                />
-                <span class="field-error" id="errorSenderEmail" aria-live="polite"></span>
-              </div>
-
-              <div class="form-field">
-                <label for="contactSubject" class="form-label">Subjek</label>
-                <input
-                  type="text"
-                  id="contactSubject"
-                  name="subject"
-                  class="form-input"
-                  required
-                  minlength="2"
-                  maxlength="160"
-                  placeholder="Topik pesan atau pertanyaan"
-                />
-                <span class="field-error" id="errorSubject" aria-live="polite"></span>
-              </div>
-
-              <div class="form-field">
-                <label for="contactMessage" class="form-label">Pesan</label>
-                <textarea
-                  id="contactMessage"
-                  name="message"
-                  class="form-input form-textarea"
-                  rows="4"
-                  required
-                  minlength="10"
-                  maxlength="2000"
-                  placeholder="Tuliskan detail kebutuhan atau pertanyaan Anda (minimal 10 karakter)..."
-                ></textarea>
-                <span class="field-error" id="errorMessage" aria-live="polite"></span>
-              </div>
-
-              <button type="submit" class="btn btn-primary btn-full" id="contactSubmitBtn">
-                Kirim Pesan
-              </button>
-
-              <p class="form-status" id="contactFormStatus" role="status" aria-live="polite"></p>
-            </form>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- =========================================================
-         FOOTER
-    ========================================================== -->
-    <footer class="site-footer">
-      <div class="container footer-grid">
-        <div class="footer-brand-col">
-          <!-- EDIT BRAND LOGO HERE -->
-          <a href="#home" class="brand-link footer-brand">
-            <img
-              src="/assets/logo/ob-dpr-logo.svg"
-              alt="Logo OB-DPR"
-              class="brand-logo"
-              width="34"
-              height="34"
-            />
-            <span class="brand-name">OB-DPR</span>
-          </a>
-          <p class="footer-desc">
-            OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual.
-          </p>
-        </div>
-
-        <div class="footer-col">
-          <h3 class="footer-heading">Navigasi</h3>
-          <ul class="footer-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#program">Program</a></li>
-            <li><a href="#studio">Studio Visual</a></li>
-            <li><a href="#gallery">Gallery</a></li>
-            <li><a href="#contact">Contact</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <!-- EDIT CONTACT INFORMATION HERE -->
-          <h3 class="footer-heading">Kontak &amp; Alamat</h3>
-          <ul class="footer-meta-list">
-            <li>[TULIS ALAMAT OB-DPR DI SINI]</li>
-            <li><a href="mailto:infokomjakartaselatan@gmail.com">infokomjakartaselatan@gmail.com</a></li>
-            <li><a href="tel:+62881023539243">+62 881-0235-39243</a></li>
-            <li>
               <a
                 href="https://wa.me/62881023539243?text=Halo%20OB-DPR%2C%20saya%20ingin%20bertanya%20mengenai%20informasi%20dan%20layanan%20OB-DPR."
                 target="_blank"
                 rel="noopener noreferrer"
                 data-whatsapp-link
+                class="btn btn-forest-ghost btn-lg"
               >
-                WhatsApp Live OB-DPR
+                Chat WhatsApp Live
               </a>
-            </li>
-          </ul>
+            </div>
+          </div>
+
+          <div class="container hero-showcase-wrap">
+            <figure class="hero-showcase-card">
+              <div class="hero-showcase-chrome" aria-hidden="true">
+                <span class="chrome-brand">OB-DPR Redaksi</span>
+                <span class="chrome-note">Edisi Warga · Terpercaya &amp; Aktual</span>
+              </div>
+              <div class="hero-media-frame">
+                <img
+                  src="/assets/aistudio/pinggiran_rel_d02f55c5.jpg"
+                  alt="Kereta komuter melintas di jalur rel pinggiran permukiman warga OB-DPR"
+                  class="hero-image"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+              <figcaption class="hero-caption">
+                Catatan harian, obrolan ringan, dan kabar lingkungan dari pinggiran rel untuk semua kalangan.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             PUBLICATION & BERITA — 3-TIER MODERN EDITORIAL FRONT PAGE
+             Fed live from Firestore /articles (status == 'published')
+        ========================================================== -->
+        <section
+          class="section section-paper publication-section"
+          id="program"
+          aria-labelledby="program-heading"
+        >
+          <div class="container">
+            <div class="editorial-head-row reveal">
+              <div class="editorial-head-left">
+                <p class="section-eyebrow">Publikasi &amp; Berita</p>
+                <h2 id="program-heading" class="section-title">
+                  Kabar Terbaru dari Redaksi
+                </h2>
+                <p class="section-lead">
+                  Kumpulan berita, opini, kegiatan, dan informasi warga yang dikelola langsung melalui ruang redaksi OB-DPR.
+                </p>
+              </div>
+
+              <div class="editorial-head-actions">
+                <a href="#admin" class="text-action-link" data-open-admin>
+                  Kelola Berita (Admin) &rarr;
+                </a>
+              </div>
+            </div>
+
+            <div class="filter-tabs" role="tablist" aria-label="Filter kategori publikasi">
+              <button type="button" class="filter-tab is-active" data-article-filter="all" role="tab" aria-selected="true">
+                Semua
+              </button>
+              <button type="button" class="filter-tab" data-article-filter="Berita" role="tab" aria-selected="false">
+                Berita
+              </button>
+              <button type="button" class="filter-tab" data-article-filter="Opini" role="tab" aria-selected="false">
+                Opini
+              </button>
+              <button type="button" class="filter-tab" data-article-filter="Kegiatan" role="tab" aria-selected="false">
+                Kegiatan
+              </button>
+              <button type="button" class="filter-tab" data-article-filter="Informasi" role="tab" aria-selected="false">
+                Informasi
+              </button>
+              <button type="button" class="filter-tab" data-article-filter="Komunitas" role="tab" aria-selected="false">
+                Komunitas
+              </button>
+            </div>
+
+            <div id="publicArticlesContainer" class="articles-layout" aria-live="polite">
+              <div class="editorial-empty-state">
+                <p class="empty-title">Memuat publikasi terbaru...</p>
+                <p class="empty-desc">Sedang mengambil kabar terkini dari ruang redaksi OB-DPR.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             ABOUT — EDITORIAL STORY & FULL TENTANG KAMI COPY
+        ========================================================== -->
+        <section class="section section-white about-section" id="about" aria-labelledby="about-heading">
+          <div class="container about-grid">
+            <div class="about-media reveal">
+              <figure class="about-image-frame">
+                <img
+                  src="/src/assets/images/ob_dpr_about_visual_1797768251321.jpg"
+                  alt="Suasana diskusi dan kolaborasi redaksi OB-DPR"
+                  class="about-image"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  width="800"
+                  height="600"
+                />
+              </figure>
+              <p class="about-media-caption">
+                Ruang mendengar, berbagi cerita, dan merawat komunikasi positif di tengah masyarakat.
+              </p>
+            </div>
+
+            <div class="about-content reveal">
+              <p class="section-eyebrow">Tentang Kami</p>
+              <h2 id="about-heading" class="section-title">
+                Dari Pinggiran, Untuk Semua Kalangan
+              </h2>
+
+              <div class="about-copy-stack">
+                <p class="about-description">
+                  <strong>OB-DPR (Obrolan Banser Daerah Pinggiran Rel)</strong> merupakan platform blogger dan media elektronik yang hadir sebagai ruang berbagi informasi, cerita, serta obrolan ringan seputar kehidupan sehari-hari masyarakat.
+                </p>
+                <p class="about-description">
+                  Berangkat dari lingkungan dan dinamika kehidupan masyarakat, OB-DPR berupaya menghadirkan informasi yang aktual, terpercaya, dan mudah dipahami. Kami percaya bahwa setiap sudut kehidupan memiliki cerita, setiap peristiwa memiliki makna, dan setiap informasi memiliki nilai untuk dibagikan.
+                </p>
+                <p class="about-description">
+                  Melalui pendekatan yang santai, komunikatif, dan dekat dengan masyarakat, OB-DPR menyajikan beragam informasi mulai dari kehidupan sosial, peristiwa di lingkungan sekitar, isu kemasyarakatan, hingga berbagai kabar menarik yang relevan dengan kehidupan sehari-hari.
+                </p>
+                <p class="about-description">
+                  Bagi kami, menyampaikan informasi bukan sekadar memberitakan sesuatu, tetapi juga membangun kesadaran, memperluas wawasan, dan menghadirkan ruang komunikasi yang positif.
+                </p>
+                <p class="about-statement">
+                  OB-DPR hadir untuk mendengar, berbagi, dan menyampaikan informasi.
+                </p>
+                <p class="about-description">
+                  Karena informasi yang baik bukan hanya tentang seberapa cepat kabar disampaikan, tetapi juga seberapa besar kepercayaan yang dapat dibangun.
+                </p>
+                <p class="about-tagline">
+                  OB-DPR &mdash; Ngobrol Santai, Informasi Tetap Terpercaya &amp; Aktual.
+                </p>
+              </div>
+
+              <div class="vision-mission-grid">
+                <div class="vm-block">
+                  <h3 class="vm-heading">Visi</h3>
+                  <p class="vm-text">
+                    [TULIS VISI RESMI OB-DPR DI SINI SECARA SINGKAT, JELAS, DAN TERUKUR.]
+                  </p>
+                </div>
+
+                <div class="vm-block">
+                  <h3 class="vm-heading">Misi</h3>
+                  <ol class="mission-list">
+                    <li>[TULIS POIN MISI OB-DPR 01 DI SINI.]</li>
+                    <li>[TULIS POIN MISI OB-DPR 02 DI SINI.]</li>
+                    <li>[TULIS POIN MISI OB-DPR 03 DI SINI.]</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             EDITORIAL PILLARS — DEEP FOREST VERTICAL HAIRLINE BAND
+        ========================================================== -->
+        <section
+          class="section section-forest pillars-section"
+          id="services"
+          aria-labelledby="services-heading"
+        >
+          <div class="container">
+            <header class="pillars-header reveal">
+              <p class="section-eyebrow eyebrow-light">Prinsip Redaksi</p>
+              <h2 id="services-heading" class="section-title title-light">
+                Cara OB-DPR menyampaikan kabar
+              </h2>
+              <p class="section-lead lead-light">
+                Berangkat dari kehidupan sehari-hari masyarakat, setiap tulisan disusun agar jernih, relevan, dan tetap nyaman dibaca.
+              </p>
+            </header>
+
+            <div class="pillars-grid">
+              <article class="pillar-item reveal">
+                <span class="pillar-numeral">01</span>
+                <h3 class="pillar-title">Aktual &amp; Terpercaya</h3>
+                <p class="pillar-desc">
+                  Mengutamakan kejelasan sumber dan konteks peristiwa sebelum kabar dibagikan kepada pembaca.
+                </p>
+              </article>
+
+              <article class="pillar-item reveal">
+                <span class="pillar-numeral">02</span>
+                <h3 class="pillar-title">Santai &amp; Komunikatif</h3>
+                <p class="pillar-desc">
+                  Gaya bahasa akrab seperti obrolan warga sehingga informasi mudah dipahami berbagai kalangan.
+                </p>
+              </article>
+
+              <article class="pillar-item reveal">
+                <span class="pillar-numeral">03</span>
+                <h3 class="pillar-title">Dekat dengan Warga</h3>
+                <p class="pillar-desc">
+                  Mengangkat cerita lingkungan sekitar, kehidupan sosial, dan dinamika nyata keseharian masyarakat.
+                </p>
+              </article>
+
+              <article class="pillar-item reveal">
+                <span class="pillar-numeral">04</span>
+                <h3 class="pillar-title">Komunikasi Positif</h3>
+                <p class="pillar-desc">
+                  Membangun kesadaran, memperluas wawasan, serta menjaga ruang diskusi yang sehat dan terbuka.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             GALLERY — WARM PAPER EDITORIAL ARCHIVE
+        ========================================================== -->
+        <section class="section section-paper gallery-section" id="gallery" aria-labelledby="gallery-heading">
+          <div class="container">
+            <header class="editorial-head-row reveal">
+              <div class="editorial-head-left">
+                <p class="section-eyebrow">Dokumentasi</p>
+                <h2 id="gallery-heading" class="section-title">Galeri Kegiatan &amp; Ruang Cerita</h2>
+                <p class="section-lead">
+                  Potret aktivitas, diskusi, dan sudut pandang visual seputar keseharian redaksi OB-DPR.
+                </p>
+              </div>
+            </header>
+
+            <div class="gallery-grid" id="galleryGrid">
+              <button
+                type="button"
+                class="gallery-item reveal"
+                data-gallery-index="0"
+                aria-label="Buka pratinjau Foto KRL Pinggiran Rel"
+              >
+                <img
+                  src="/assets/aistudio/pinggiran_rel_d02f55c5.jpg"
+                  alt="Kereta komuter melintas di jalur rel pinggiran permukiman"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="gallery-overlay">
+                  <span class="gallery-caption-title">Jalur Pinggiran Rel</span>
+                  <span class="gallery-caption-sub">Denyut keseharian warga sekitar lintasan</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="gallery-item reveal"
+                data-gallery-index="1"
+                aria-label="Buka pratinjau Ruang Diskusi OB-DPR"
+              >
+                <img
+                  src="/src/assets/images/ob_dpr_about_visual_1797768251321.jpg"
+                  alt="Ruang diskusi dan kolaborasi OB-DPR"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="gallery-overlay">
+                  <span class="gallery-caption-title">Ruang Kolaborasi</span>
+                  <span class="gallery-caption-sub">Pertemuan ide dan penyusunan liputan</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="gallery-item reveal"
+                data-gallery-index="2"
+                aria-label="Buka pratinjau Forum Obrolan Warga"
+              >
+                <img
+                  src="/src/assets/images/ob_dpr_program_01_1797768252709.jpg"
+                  alt="Forum diskusi dan obrolan bersama masyarakat"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="gallery-overlay">
+                  <span class="gallery-caption-title">Forum Obrolan</span>
+                  <span class="gallery-caption-sub">Saling mendengar dan bertukar pandangan</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="gallery-item reveal"
+                data-gallery-index="3"
+                aria-label="Buka pratinjau Catatan & Riset"
+              >
+                <img
+                  src="/src/assets/images/ob_dpr_program_02_1797768254010.jpg"
+                  alt="Sesi catatan dan perumusan informasi"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="gallery-overlay">
+                  <span class="gallery-caption-title">Catatan Redaksi</span>
+                  <span class="gallery-caption-sub">Merangkum fakta agar tetap mudah dipahami</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="gallery-item reveal"
+                data-gallery-index="4"
+                aria-label="Buka pratinjau Ruang Terbuka"
+              >
+                <img
+                  src="/src/assets/images/ob_dpr_program_03_1797768252825.jpg"
+                  alt="Suasana ruang terbuka dan lingkungan hijau"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="gallery-overlay">
+                  <span class="gallery-caption-title">Ruang Terbuka</span>
+                  <span class="gallery-caption-sub">Suasana santai di sela kegiatan warga</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="gallery-item reveal"
+                data-gallery-index="5"
+                aria-label="Buka pratinjau Galeri Redaksi"
+              >
+                <img
+                  src="/src/assets/images/ob_dpr_gallery_06_1797768255319.jpg"
+                  alt="Dokumentasi arsitektur ruang baca dan galeri"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="gallery-overlay">
+                  <span class="gallery-caption-title">Arsip Visual</span>
+                  <span class="gallery-caption-sub">Kumpulan dokumentasi lintas edisi</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             STUDIO VISUAL OB-DPR (COMPACT COLLAPSIBLE CREATOR TOOL)
+        ========================================================== -->
+        <section
+          class="section section-white studio-section"
+          id="studio"
+          aria-labelledby="studio-heading"
+        >
+          <div class="container">
+            <div class="studio-header-row reveal">
+              <div class="editorial-head-left">
+                <p class="section-eyebrow">Alat Kreatif Redaksi</p>
+                <h2 id="studio-heading" class="section-title">
+                  Studio Lapisan SVG
+                </h2>
+                <p class="section-lead">
+                  Buat banner publikasi, emblem, atau infografis berlapis yang siap diedit dan diekspor ke format .SVG.
+                </p>
+              </div>
+
+              <div class="auth-panel" id="authPanel">
+                <div class="auth-signed-out" id="authSignedOut">
+                  <button type="button" class="btn btn-outline" id="googleSignInBtn">
+                    Masuk dengan Google
+                  </button>
+                </div>
+                <div class="auth-signed-in" id="authSignedIn" hidden>
+                  <img
+                    src="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg"
+                    alt="Foto profil pengguna"
+                    class="auth-avatar"
+                    id="authAvatar"
+                    width="36"
+                    height="36"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div class="auth-user-meta">
+                    <span class="auth-user-name" id="authUserName">Pengguna</span>
+                    <span class="auth-user-sub" id="authBookmarkSummary">0 berita tersimpan</span>
+                  </div>
+                  <button type="button" class="btn btn-subtle" id="googleSignOutBtn">
+                    Keluar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-workspace reveal">
+              <div class="studio-stage-column">
+                <div class="studio-toolbar">
+                  <div class="template-tabs" role="group" aria-label="Pilih template visual berlapis">
+                    <button type="button" class="filter-tab is-active" data-svg-template="emblem">
+                      Emblem
+                    </button>
+                    <button type="button" class="filter-tab" data-svg-template="banner">
+                      Banner
+                    </button>
+                    <button type="button" class="filter-tab" data-svg-template="infographic">
+                      Infografis
+                    </button>
+                  </div>
+                  <button type="button" class="btn btn-subtle" id="resetSvgBtn">
+                    Reset
+                  </button>
+                </div>
+
+                <form class="ai-layer-form" id="aiLayerForm" novalidate>
+                  <label for="aiLayerPrompt" class="sr-only">
+                    Deskripsi grafis berlapis SVG
+                  </label>
+                  <input
+                    type="text"
+                    id="aiLayerPrompt"
+                    name="prompt"
+                    class="form-input"
+                    maxlength="500"
+                    placeholder="Contoh: Banner berita warga pinggiran rel bernuansa hijau tua"
+                  />
+                  <button type="submit" class="btn btn-forest" id="aiLayerSubmitBtn">
+                    Buat Lapisan AI
+                  </button>
+                </form>
+                <p class="studio-feedback" id="studioFeedback" role="status" aria-live="polite"></p>
+
+                <div class="svg-canvas-frame" id="svgCanvasFrame" data-testid="svg-canvas-frame">
+                  <div class="svg-stage" id="svgStage" aria-label="Pratinjau SVG yang dapat diedit"></div>
+                </div>
+
+                <div class="studio-save-bar">
+                  <label for="projectTitleInput" class="sr-only">Judul proyek SVG</label>
+                  <input
+                    type="text"
+                    id="projectTitleInput"
+                    class="form-input"
+                    maxlength="120"
+                    value="Emblem Identitas OB-DPR"
+                    placeholder="Nama proyek visual..."
+                  />
+                  <button type="button" class="btn btn-outline" id="saveProjectCloudBtn">
+                    Simpan Cloud
+                  </button>
+                  <button type="button" class="btn btn-forest" id="exportSvgBtn">
+                    Ekspor .SVG
+                  </button>
+                </div>
+              </div>
+
+              <aside class="studio-inspector-column" aria-label="Panel Inspektor Lapisan SVG">
+                <div class="inspector-panel">
+                  <div class="inspector-header">
+                    <h3 class="inspector-title">Daftar Lapisan</h3>
+                    <span class="inspector-count" id="layerCountLabel">0 lapisan</span>
+                  </div>
+                  <ul class="layer-list" id="layerList" data-testid="layer-list"></ul>
+                </div>
+
+                <div class="inspector-panel">
+                  <h3 class="inspector-title">Edit Teks &amp; Warna</h3>
+                  <div class="inspector-group">
+                    <label for="layerColorPicker" class="inspector-label">
+                      Warna Lapisan (<span id="activeLayerName">-</span>)
+                    </label>
+                    <div class="color-controls">
+                      <input
+                        type="color"
+                        id="layerColorPicker"
+                        class="color-picker-input"
+                        value="#0C4E36"
+                        aria-label="Pilih warna lapisan aktif"
+                      />
+                      <div class="swatch-row" role="group" aria-label="Palet warna cepat OB-DPR">
+                        <button type="button" class="color-swatch" data-swatch="#0C4E36" style="background-color: #0C4E36;" aria-label="Hijau Hutan OB-DPR"></button>
+                        <button type="button" class="color-swatch" data-swatch="#F5C726" style="background-color: #F5C726;" aria-label="Kuning Amber"></button>
+                        <button type="button" class="color-swatch" data-swatch="#E7E3D8" style="background-color: #E7E3D8;" aria-label="Krem Kertas"></button>
+                        <button type="button" class="color-swatch" data-swatch="#1B1B1B" style="background-color: #1B1B1B;" aria-label="Hitam Tinta"></button>
+                        <button type="button" class="color-swatch" data-swatch="#FFFFFF" style="background-color: #FFFFFF;" aria-label="Putih"></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="inspector-group">
+                    <p class="inspector-label">Teks dalam SVG</p>
+                    <div class="text-nodes-list" id="textNodesList" data-testid="text-nodes-list"></div>
+                  </div>
+                </div>
+
+                <div class="inspector-panel">
+                  <div class="inspector-header">
+                    <h3 class="inspector-title">Proyek Tersimpan</h3>
+                    <span class="inspector-count" id="savedProjectsCount">0</span>
+                  </div>
+                  <div class="saved-projects-list" id="savedProjectsList">
+                    <p class="empty-hint">Masuk dengan Google untuk menyimpan proyek lapisan SVG Anda.</p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             CONTACT SECTION — WARM PARCHMENT SPLIT LAYOUT
+        ========================================================== -->
+        <section class="section section-parchment contact-section" id="contact" aria-labelledby="contact-heading">
+          <div class="container contact-grid">
+            <div class="contact-info reveal">
+              <p class="section-eyebrow">Hubungi Redaksi</p>
+              <h2 id="contact-heading" class="section-title">
+                Ada cerita atau kabar yang ingin dibagikan?
+              </h2>
+              <p class="contact-intro">
+                Kirim pertanyaan, usulan liputan, atau obrolan ringan langsung ke tim OB-DPR melalui WhatsApp Live, email, atau formulir berikut.
+              </p>
+
+              <dl class="contact-details-list">
+                <div class="contact-detail-item">
+                  <dt>WhatsApp Live</dt>
+                  <dd>
+                    <a
+                      href="https://wa.me/62881023539243?text=Halo%20OB-DPR%2C%20saya%20ingin%20bertanya%20mengenai%20informasi%20dan%20layanan%20OB-DPR."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-whatsapp-link
+                      class="whatsapp-inline-link"
+                    >
+                      +62 881-0235-39243 (Chat langsung)
+                    </a>
+                  </dd>
+                </div>
+                <div class="contact-detail-item">
+                  <dt>Email</dt>
+                  <dd>
+                    <a href="mailto:infokomjakartaselatan@gmail.com">
+                      infokomjakartaselatan@gmail.com
+                    </a>
+                  </dd>
+                </div>
+                <div class="contact-detail-item">
+                  <dt>Telepon</dt>
+                  <dd><a href="tel:+62881023539243">+62 881-0235-39243</a></dd>
+                </div>
+                <div class="contact-detail-item">
+                  <dt>Alamat</dt>
+                  <dd>Jl. Kalibata Timur I No.12 1, RT.1/RW.8, Kalibata, Kec. Pancoran, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12740</dd>
+                </div>
+              </dl>
+
+              <div class="inquiry-history-box" id="inquiryHistoryBox">
+                <div class="inspector-header">
+                  <h3 class="inspector-title">Riwayat Pesan Anda</h3>
+                  <span class="inspector-count" id="inquiryCountLabel">0</span>
+                </div>
+                <div id="inquiryHistoryList" class="saved-projects-list">
+                  <p class="empty-hint">Masuk dengan Google agar pesan yang Anda kirim tersimpan otomatis.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-form-card reveal">
+              <h3 class="form-card-title">Kirim Pesan</h3>
+              <form id="contactForm" class="contact-form" novalidate>
+                <div class="form-field">
+                  <label for="contactName" class="form-label">Nama Lengkap</label>
+                  <input
+                    type="text"
+                    id="contactName"
+                    name="senderName"
+                    class="form-input"
+                    required
+                    minlength="2"
+                    maxlength="120"
+                    placeholder="Masukkan nama lengkap Anda"
+                  />
+                  <span class="field-error" id="errorSenderName" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="contactEmail" class="form-label">Alamat Email</label>
+                  <input
+                    type="email"
+                    id="contactEmail"
+                    name="senderEmail"
+                    class="form-input"
+                    required
+                    maxlength="160"
+                    placeholder="nama@domain.com"
+                  />
+                  <span class="field-error" id="errorSenderEmail" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="contactSubject" class="form-label">Subjek</label>
+                  <input
+                    type="text"
+                    id="contactSubject"
+                    name="subject"
+                    class="form-input"
+                    required
+                    minlength="2"
+                    maxlength="160"
+                    placeholder="Topik pesan atau usulan berita"
+                  />
+                  <span class="field-error" id="errorSubject" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="contactMessage" class="form-label">Pesan</label>
+                  <textarea
+                    id="contactMessage"
+                    name="message"
+                    class="form-input form-textarea"
+                    rows="4"
+                    required
+                    minlength="10"
+                    maxlength="2000"
+                    placeholder="Tuliskan pesan atau detail kabar Anda (minimal 10 karakter)..."
+                  ></textarea>
+                  <span class="field-error" id="errorMessage" aria-live="polite"></span>
+                </div>
+
+                <button type="submit" class="btn btn-forest btn-full" id="contactSubmitBtn">
+                  Kirim Pesan
+                </button>
+                <p class="form-status" id="contactFormStatus" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             CTA — DEEP FOREST EDITORIAL STRIP
+        ========================================================== -->
+        <section class="section-cta" aria-labelledby="cta-heading">
+          <div class="container cta-inner reveal">
+            <div>
+              <h2 id="cta-heading" class="cta-title">
+                Mari terus merawat obrolan yang sehat dan terpercaya.
+              </h2>
+              <p class="cta-desc">
+                Hubungi kami langsung lewat WhatsApp Live atau kelola publikasi terbaru di ruang admin redaksi.
+              </p>
+            </div>
+            <div class="cta-actions">
+              <a
+                href="https://wa.me/62881023539243?text=Halo%20OB-DPR%2C%20saya%20ingin%20bertanya%20mengenai%20informasi%20dan%20layanan%20OB-DPR."
+                target="_blank"
+                rel="noopener noreferrer"
+                data-whatsapp-link
+                class="btn btn-amber btn-lg"
+              >
+                WhatsApp Live
+              </a>
+              <a href="#admin" class="btn btn-forest-ghost btn-lg" data-open-admin>
+                Login Admin Redaksi
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- =========================================================
+           FOOTER — SAIDWELL-SIGNATURE PARCHMENT + GIANT SERIF WORDMARK
+      ========================================================== -->
+      <footer class="site-footer">
+        <div class="container footer-top-row">
+          <nav class="footer-nav" aria-label="Navigasi Footer">
+            <a href="#home">Beranda</a>
+            <a href="#program">Berita</a>
+            <a href="#about">Tentang</a>
+            <a href="#gallery">Galeri</a>
+            <a href="#studio">Studio SVG</a>
+            <a href="#contact">Kontak</a>
+            <a href="#admin" data-open-admin>Admin Redaksi</a>
+          </nav>
+
+          <div class="footer-contact-inline">
+            <a href="mailto:infokomjakartaselatan@gmail.com">infokomjakartaselatan@gmail.com</a>
+            <span aria-hidden="true">&middot;</span>
+            <a href="tel:+62881023539243">+62 881-0235-39243</a>
+          </div>
         </div>
 
-        <div class="footer-col">
-          <!-- EDIT SOCIAL MEDIA LINKS HERE -->
-          <h3 class="footer-heading">Media Sosial</h3>
-          <ul class="footer-links">
-            <li><a href="#contact">[Instagram OB-DPR]</a></li>
-            <li><a href="#contact">[LinkedIn OB-DPR]</a></li>
-            <li><a href="#contact">[YouTube OB-DPR]</a></li>
-            <li><a href="#contact">[X / Twitter OB-DPR]</a></li>
-          </ul>
+        <div class="container footer-brand-row">
+          <div class="footer-logo-note">
+            <span class="footer-logo-wrap">
+              <img
+                src="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg"
+                alt="Logo OB-DPR — Obrolan Daerah Pinggiran Rel"
+                class="brand-logo"
+              />
+            </span>
+            <p class="footer-tagline">
+              &copy; <span id="currentYear">2026</span> OB-DPR &mdash; Ngobrol Santai, Informasi Tetap Terpercaya &amp; Aktual.
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div class="footer-bottom">
-        <div class="container footer-bottom-inner">
-          <p>&copy; <span id="currentYear">2026</span> OB-DPR. Seluruh hak cipta dilindungi.</p>
-          <p class="footer-note">[TULIS CATATAN HUKUM ATAU SLOGAN SINGKAT OB-DPR]</p>
+        <div class="footer-wordmark-wrap" aria-hidden="true">
+          <span class="footer-wordmark">ob-dpr</span>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
 
-    <!-- Back-to-Top Button -->
+    <!-- =========================================================
+         DEDICATED ADMIN LOGIN & REDAKSI CMS VIEW (#admin)
+    ========================================================== -->
+    <div id="adminView" class="admin-view" hidden>
+      <header class="admin-topbar">
+        <div class="container admin-topbar-inner">
+          <div class="admin-topbar-left">
+            <a href="#home" class="admin-back-link" data-close-admin>
+              &larr; Kembali ke Situs
+            </a>
+            <span class="admin-divider" aria-hidden="true">/</span>
+            <span class="admin-brand-label">Ruang Redaksi OB-DPR</span>
+          </div>
+          <div class="admin-topbar-right" id="adminTopbarUser" hidden>
+            <img
+              src="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg"
+              alt="Foto profil admin"
+              class="auth-avatar"
+              id="adminAvatar"
+              width="32"
+              height="32"
+              referrerpolicy="no-referrer"
+            />
+            <span class="admin-user-email" id="adminUserEmail"></span>
+            <button type="button" class="btn btn-forest-ghost btn-sm" id="adminSignOutBtn">
+              Keluar
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-main container">
+        <!-- State 1: Signed Out Login Card -->
+        <section id="adminLoginState" class="admin-auth-card" aria-labelledby="admin-login-heading">
+          <div class="admin-auth-visual">
+            <span class="footer-logo-wrap admin-logo-plaque">
+              <img
+                src="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg"
+                alt="Logo OB-DPR"
+                class="brand-logo"
+              />
+            </span>
+            <p class="hero-eyebrow">Akses Terbatas Redaksi</p>
+            <h1 id="admin-login-heading" class="admin-auth-title">
+              Masuk ke Panel Publikasi OB-DPR
+            </h1>
+            <p class="admin-auth-desc">
+              Buat, baca, perbarui, dan hapus berita atau artikel OB-DPR secara aman langsung ke basis data cloud.
+            </p>
+            <button type="button" class="btn btn-amber btn-lg" id="adminSignInBtn">
+              Masuk dengan Google
+            </button>
+            <p class="admin-auth-note">
+              Hanya akun admin terverifikasi (<strong>widdiyohand91@gmail.com</strong> atau <strong>infokomjakartaselatan@gmail.com</strong>) yang memiliki izin mengelola publikasi.
+            </p>
+            <p class="admin-feedback" id="adminAuthFeedback" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- State 2: Signed In, Non-Admin -->
+        <section id="adminDeniedState" class="admin-auth-card" hidden aria-labelledby="admin-denied-heading">
+          <div class="admin-auth-visual">
+            <p class="hero-eyebrow">Izin Dibatasi</p>
+            <h1 id="admin-denied-heading" class="admin-auth-title">
+              Akun ini bukan admin redaksi
+            </h1>
+            <p class="admin-auth-desc">
+              Anda masuk sebagai <strong id="adminDeniedEmail">-</strong>. Hanya akun admin terdaftar (<strong>widdiyohand91@gmail.com</strong> atau <strong>infokomjakartaselatan@gmail.com</strong>) yang dapat menambah, mengubah, atau menghapus berita OB-DPR.
+            </p>
+            <div class="admin-denied-actions">
+              <button type="button" class="btn btn-amber btn-lg" id="adminSwitchAccountBtn">
+                Ganti Akun Google
+              </button>
+              <a href="#home" class="btn btn-forest-ghost btn-lg" data-close-admin>
+                Kembali ke Beranda
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- State 3: Verified Admin CRUD Dashboard -->
+        <section id="adminDashboardState" class="admin-dashboard" hidden aria-labelledby="admin-dash-heading">
+          <div class="admin-dash-head">
+            <div>
+              <p class="section-eyebrow">Panel Redaksi</p>
+              <h1 id="admin-dash-heading" class="section-title">
+                Kelola Berita &amp; Publikasi
+              </h1>
+            </div>
+            <div class="admin-dash-actions">
+              <button type="button" class="btn btn-outline" id="seedArticlesBtn" hidden>
+                Muat 3 Contoh Publikasi
+              </button>
+              <button type="button" class="btn btn-forest" id="newArticleBtn">
+                + Tulis Berita Baru
+              </button>
+            </div>
+          </div>
+
+          <div class="admin-summary-strip" aria-label="Ringkasan publikasi">
+            <div class="summary-cell">
+              <span class="summary-label">Total Publikasi</span>
+              <span class="summary-value" id="statTotalArticles">0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Terbit</span>
+              <span class="summary-value" id="statPublishedArticles">0</span>
+            </div>
+            <div class="summary-cell">
+              <span class="summary-label">Draf</span>
+              <span class="summary-value" id="statDraftArticles">0</span>
+            </div>
+          </div>
+
+          <p class="admin-feedback" id="adminDashFeedback" role="status" aria-live="polite"></p>
+
+          <!-- Create / Edit Form Panel -->
+          <section id="articleEditorPanel" class="article-editor-panel" hidden aria-labelledby="editor-heading">
+            <div class="editor-panel-head">
+              <h2 id="editor-heading" class="editor-panel-title">Tulis Berita Baru</h2>
+              <button type="button" class="btn btn-subtle" id="closeEditorBtn">Tutup Editor</button>
+            </div>
+
+            <form id="articleForm" class="article-form" novalidate>
+              <input type="hidden" id="articleEditId" value="" />
+
+              <div class="editor-grid-two">
+                <div class="form-field">
+                  <label for="articleTitle" class="form-label">Judul Berita / Publikasi</label>
+                  <input
+                    type="text"
+                    id="articleTitle"
+                    class="form-input"
+                    required
+                    minlength="3"
+                    maxlength="160"
+                    placeholder="Contoh: Obrolan Pagi dari Pinggiran Rel"
+                  />
+                  <span class="field-error" id="errorArticleTitle" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="articleCategory" class="form-label">Kategori</label>
+                  <select id="articleCategory" class="form-input">
+                    <option value="Berita">Berita</option>
+                    <option value="Opini">Opini</option>
+                    <option value="Kegiatan">Kegiatan</option>
+                    <option value="Informasi">Informasi</option>
+                    <option value="Komunitas">Komunitas</option>
+                  </select>
+                  <span class="field-error" id="errorArticleCategory" aria-live="polite"></span>
+                </div>
+              </div>
+
+              <div class="editor-grid-two">
+                <div class="form-field">
+                  <label for="articleSlug" class="form-label">Slug URL (Otomatis)</label>
+                  <input
+                    type="text"
+                    id="articleSlug"
+                    class="form-input form-mono"
+                    maxlength="160"
+                    placeholder="obrolan-pagi-dari-pinggiran-rel"
+                  />
+                  <span class="field-error" id="errorArticleSlug" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="articleStatus" class="form-label">Status Publikasi</label>
+                  <select id="articleStatus" class="form-input">
+                    <option value="published">Terbit (Tampil ke Publik)</option>
+                    <option value="draft">Draf (Hanya Admin)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field photo-uploader">
+                <label for="articlePhotoInput" class="form-label">Foto Publikasi (Opsional)</label>
+                <input
+                  type="file"
+                  id="articlePhotoInput"
+                  class="sr-only"
+                  accept="image/jpeg,image/png,image/webp"
+                />
+                <input type="hidden" id="articleCoverUrl" value="" />
+
+                <div class="photo-dropzone" id="photoDropzone" role="region" aria-label="Area unggah foto publikasi">
+                  <div class="photo-dropzone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="M21 15l-5-5L5 21" />
+                    </svg>
+                  </div>
+                  <div class="photo-dropzone-copy">
+                    <p class="photo-dropzone-title">Unggah foto kegiatan dari HP atau komputer</p>
+                    <p class="photo-dropzone-hint">JPG, PNG, atau WebP &middot; ukuran dirapikan otomatis, tidak perlu tempel link.</p>
+                  </div>
+                  <button type="button" class="btn btn-forest" id="choosePhotoBtn">
+                    Pilih Foto dari HP / Komputer
+                  </button>
+                </div>
+
+                <div class="cover-preview-card" id="coverPreviewWrap" hidden>
+                  <div class="cover-preview-media">
+                    <img
+                      id="articleCoverPreview"
+                      src=""
+                      alt="Pratinjau foto publikasi"
+                      class="cover-preview-img"
+                    />
+                  </div>
+                  <div class="cover-preview-info">
+                    <p class="cover-preview-meta" id="coverPreviewMeta">Foto siap digunakan</p>
+                    <div class="cover-preview-actions">
+                      <button type="button" class="btn btn-outline btn-sm" id="changePhotoBtn">
+                        Ganti Foto
+                      </button>
+                      <button type="button" class="btn btn-danger btn-sm" id="removePhotoBtn">
+                        Hapus Foto
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="photo-status" id="articlePhotoStatus" role="status" aria-live="polite"></p>
+                <span class="field-error" id="errorArticleCoverUrl" aria-live="polite"></span>
+
+                <div class="preset-picker-block">
+                  <p class="preset-picker-label">Atau pilih foto bawaan OB-DPR:</p>
+                  <div class="preset-thumbs-grid" id="presetThumbsGrid" role="group" aria-label="Pilihan foto bawaan OB-DPR"></div>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <div class="label-with-meta">
+                  <label for="articleExcerpt" class="form-label">Ringkasan Singkat</label>
+                  <span class="char-counter" id="excerptCounter">0 / 400</span>
+                </div>
+                <textarea
+                  id="articleExcerpt"
+                  class="form-input form-textarea"
+                  rows="2"
+                  maxlength="400"
+                  required
+                  placeholder="Ringkasan singkat yang tampil di kartu berita halaman depan (minimal 10 karakter)."
+                ></textarea>
+                <span class="field-error" id="errorArticleExcerpt" aria-live="polite"></span>
+              </div>
+
+              <div class="form-field">
+                <div class="label-with-meta">
+                  <label for="articleContent" class="form-label">Isi Berita Lengkap</label>
+                  <span class="char-counter" id="readingTimePreview">Estimasi baca: 1 mnt</span>
+                </div>
+                <textarea
+                  id="articleContent"
+                  class="form-input form-textarea form-editor-body"
+                  rows="9"
+                  maxlength="20000"
+                  required
+                  placeholder="Tulis isi artikel di sini. Pisahkan antar paragraf dengan satu baris kosong."
+                ></textarea>
+                <span class="field-error" id="errorArticleContent" aria-live="polite"></span>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="articleFeatured" />
+                <span>Tampilkan sebagai berita utama (Lead Story) di halaman depan</span>
+              </label>
+
+              <div class="editor-submit-row">
+                <button type="submit" class="btn btn-forest btn-lg" id="saveArticleBtn">
+                  Simpan &amp; Publikasikan
+                </button>
+                <button type="button" class="btn btn-outline btn-lg" id="cancelEditorBtn">
+                  Batal
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Toolbar + Articles List -->
+          <div class="admin-list-toolbar">
+            <div class="filter-tabs" role="group" aria-label="Filter status artikel">
+              <button type="button" class="filter-tab is-active" data-admin-status="all">Semua</button>
+              <button type="button" class="filter-tab" data-admin-status="published">Terbit</button>
+              <button type="button" class="filter-tab" data-admin-status="draft">Draf</button>
+            </div>
+
+            <div class="admin-search-wrap">
+              <label for="adminSearchInput" class="sr-only">Cari berita</label>
+              <input
+                type="search"
+                id="adminSearchInput"
+                class="form-input"
+                placeholder="Cari judul atau kategori..."
+              />
+            </div>
+          </div>
+
+          <div id="adminArticlesList" class="admin-articles-list" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =========================================================
+         FLOATING CONTROLS (BACK TO TOP + WHATSAPP LIVE)
+    ========================================================== -->
     <button
       type="button"
       class="back-to-top"
@@ -990,7 +1125,6 @@
       &uarr;
     </button>
 
-    <!-- EDIT WHATSAPP LIVE NUMBER & MESSAGE HERE -->
     <a
       id="whatsappLiveBtn"
       class="whatsapp-float"
@@ -1004,8 +1138,8 @@
       <svg
         class="whatsapp-icon"
         viewBox="0 0 24 24"
-        width="24"
-        height="24"
+        width="22"
+        height="22"
         fill="currentColor"
         aria-hidden="true"
         focusable="false"
@@ -1018,7 +1152,72 @@
     </a>
 
     <!-- =========================================================
-         ACCESSIBLE LIGHTBOX MODAL (GALLERY)
+         ARTICLE READER MODAL (PUBLIC + ADMIN PREVIEW)
+    ========================================================== -->
+    <div
+      class="modal-backdrop"
+      id="articleReaderModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="readerTitle"
+      hidden
+    >
+      <article class="reader-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="readerCloseBtn"
+          aria-label="Tutup artikel"
+        >
+          &times;
+        </button>
+        <div class="reader-header">
+          <p class="meta-line" id="readerMeta"></p>
+          <h2 id="readerTitle" class="reader-title"></h2>
+          <p id="readerExcerpt" class="reader-excerpt"></p>
+        </div>
+        <figure class="reader-cover-wrap" id="readerCoverWrap" hidden>
+          <img id="readerCoverImage" src="" alt="" class="reader-cover-image" />
+        </figure>
+        <div id="readerBody" class="reader-body"></div>
+        <div class="reader-footer">
+          <button type="button" class="btn btn-outline" id="readerBookmarkBtn">
+            Simpan
+          </button>
+          <button type="button" class="btn btn-forest" id="readerDismissBtn">
+            Selesai Membaca
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- =========================================================
+         INLINE DELETE CONFIRMATION MODAL (NO window.confirm)
+    ========================================================== -->
+    <div
+      class="modal-backdrop"
+      id="deleteConfirmModal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="deleteConfirmTitle"
+      hidden
+    >
+      <div class="confirm-dialog">
+        <h3 id="deleteConfirmTitle" class="detail-modal-title">Hapus publikasi ini?</h3>
+        <p id="deleteConfirmText" class="detail-modal-body"></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+            Ya, Hapus Permanen
+          </button>
+          <button type="button" class="btn btn-outline" id="cancelDeleteBtn">
+            Batal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         GALLERY LIGHTBOX MODAL
     ========================================================== -->
     <div
       class="modal-backdrop"
@@ -1072,41 +1271,6 @@
       </div>
     </div>
 
-    <!-- =========================================================
-         ACCESSIBLE DETAIL MODAL (FEATURE & PROGRAM)
-    ========================================================== -->
-    <div
-      class="modal-backdrop"
-      id="detailModal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="detailModalTitle"
-      hidden
-    >
-      <div class="detail-dialog">
-        <button
-          type="button"
-          class="modal-close-btn"
-          id="detailCloseBtn"
-          aria-label="Tutup jendela detail"
-        >
-          &times;
-        </button>
-        <p class="meta-line" id="detailModalMeta"></p>
-        <h3 id="detailModalTitle" class="detail-modal-title"></h3>
-        <p id="detailModalBody" class="detail-modal-body"></p>
-        <div class="detail-modal-actions">
-          <a href="#contact" class="btn btn-primary" id="detailContactLink">
-            Diskusikan dengan OB-DPR
-          </a>
-          <button type="button" class="btn btn-outline" id="detailDismissBtn">
-            Tutup
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Vanilla JavaScript Entry -->
     <script type="module" src="/js/script.js"></script>
   </body>
 </html>

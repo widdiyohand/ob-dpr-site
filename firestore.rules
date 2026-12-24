@@ -36,6 +36,25 @@ service cloud.firestore {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
 
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email in [
+          'widdiyohand91@gmail.com',
+          'infokomjakartaselatan@gmail.com'
+        ];
+    }
+
+    function isValidCoverUrl(url) {
+      return url is string
+        && url.size() <= 500
+        && (
+          url == ''
+          || url.matches('^https://.*')
+          || url.matches('^/[a-zA-Z0-9_./\\-]+$')
+          || url.matches('^media:[a-zA-Z0-9_\\-]+$')
+        );
+    }
+
     // Entity Blueprint 1: UserProfile
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'bookmarkedPrograms', 'createdAt', 'updatedAt'])
@@ -83,6 +102,99 @@ service cloud.firestore {
         && data.status in ['submitted', 'archived']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint 4: Article (OB-DPR Editorial Publication)
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'authorId',
+          'authorName',
+          'title',
+          'slug',
+          'category',
+          'excerpt',
+          'content',
+          'coverImageUrl',
+          'status',
+          'featured',
+          'readingTimeMinutes',
+          'publishedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId',
+          'authorName',
+          'title',
+          'slug',
+          'category',
+          'excerpt',
+          'content',
+          'coverImageUrl',
+          'status',
+          'featured',
+          'readingTimeMinutes',
+          'publishedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.authorId)
+        && isValidString(data.authorName, 1, 120)
+        && isValidString(data.title, 3, 160)
+        && isValidString(data.slug, 3, 160)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.category in ['Berita', 'Opini', 'Kegiatan', 'Informasi', 'Komunitas']
+        && isValidString(data.excerpt, 10, 400)
+        && isValidString(data.content, 20, 20000)
+        && isValidCoverUrl(data.coverImageUrl)
+        && data.status in ['draft', 'published']
+        && data.featured is bool
+        && data.readingTimeMinutes is int
+        && data.readingTimeMinutes >= 1
+        && data.readingTimeMinutes <= 60
+        && data.publishedAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint 5: ArticleMedia (immutable compressed raster image for publications)
+    function isValidArticleMedia(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'mimeType',
+          'dataUrl',
+          'width',
+          'height',
+          'sizeBytes',
+          'fileName',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'mimeType',
+          'dataUrl',
+          'width',
+          'height',
+          'sizeBytes',
+          'fileName',
+          'createdAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.mimeType in ['image/jpeg', 'image/webp']
+        && isValidString(data.dataUrl, 100, 320000)
+        && data.dataUrl.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/=]+$')
+        && data.width is int
+        && data.width >= 1
+        && data.width <= 2000
+        && data.height is int
+        && data.height >= 1
+        && data.height <= 2000
+        && data.sizeBytes is int
+        && data.sizeBytes >= 1
+        && data.sizeBytes <= 250000
+        && isValidString(data.fileName, 1, 160)
+        && data.createdAt is timestamp;
     }
 
     // Collection 1: /users/{userId} (strict single-doc owner access, no list)
@@ -164,6 +276,56 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidId(inquiryId)
         && existing().ownerId == request.auth.uid;
+    }
+
+    // Collection 4: /articles/{articleId} (public read for published only; admin-only drafts & writes)
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId)
+        && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().publishedAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'slug',
+            'category',
+            'excerpt',
+            'content',
+            'coverImageUrl',
+            'status',
+            'featured',
+            'readingTimeMinutes',
+            'publishedAt',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'publishedAt', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['featured', 'updatedAt'])
+        );
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    // Collection 5: /articleMedia/{mediaId} (immutable compressed raster images; get by ID, no list, admin write)
+    match /articleMedia/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(mediaId)
+        && isValidArticleMedia(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(mediaId);
     }
   }
 }

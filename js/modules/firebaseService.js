@@ -22,7 +22,14 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import { BLUEPRINT_LIMITS, generateSafeDocId } from './coreLogic.js';
+import {
+  ARTICLE_MEDIA_LIMITS,
+  BLUEPRINT_LIMITS,
+  MEDIA_REF_PREFIX,
+  extractMediaId,
+  generateSafeDocId,
+  sanitizeMediaFileName,
+} from './coreLogic.js';
 
 export const OperationType = Object.freeze({
   CREATE: 'create',
@@ -282,3 +289,236 @@ export async function deleteUserInquiry(inquiryId) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+// ============================================================================
+// EDITORIAL ARTICLES CRUD (/articles/{articleId})
+// ============================================================================
+
+function toTimestampMs(val) {
+  if (!val) return 0;
+  if (typeof val.toMillis === 'function') return val.toMillis();
+  if (typeof val.seconds === 'number') return val.seconds * 1000;
+  if (val instanceof Date) return val.getTime();
+  return 0;
+}
+
+/**
+ * Fetches publicly readable published articles (bounded limit, client-sorted to avoid composite index).
+ * @param {number} [maxCount=20]
+ */
+export async function listPublishedArticles(maxCount = 20) {
+  const path = 'articles';
+  try {
+    const q = query(
+      collection(db, path),
+      where('status', '==', 'published'),
+      limit(Math.min(50, Math.max(1, maxCount))),
+    );
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        if (Boolean(b.featured) !== Boolean(a.featured)) return b.featured ? 1 : -1;
+        return toTimestampMs(b.publishedAt || b.createdAt) - toTimestampMs(a.publishedAt || a.createdAt);
+      });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+/**
+ * Admin-only listing of all articles including drafts.
+ * @param {number} [maxCount=50]
+ */
+export async function listAllArticlesForAdmin(maxCount = 50) {
+  const path = 'articles';
+  try {
+    const q = query(
+      collection(db, path),
+      limit(Math.min(100, Math.max(1, maxCount))),
+    );
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => toTimestampMs(b.updatedAt || b.createdAt) - toTimestampMs(a.updatedAt || a.createdAt));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+/**
+ * Admin-only article creation.
+ * @param {import('firebase/auth').User} user
+ * @param {Record<string, any>} data
+ */
+export async function createArticle(user, data) {
+  const articleId = generateSafeDocId('art');
+  const path = `articles/${articleId}`;
+  const authorName = (user.displayName || 'Redaksi OB-DPR').trim().slice(0, 120);
+  try {
+    await setDoc(doc(db, 'articles', articleId), {
+      authorId: user.uid,
+      authorName,
+      title: data.title,
+      slug: data.slug,
+      category: data.category,
+      excerpt: data.excerpt,
+      content: data.content,
+      coverImageUrl: data.coverImageUrl || '',
+      status: data.status === 'published' ? 'published' : 'draft',
+      featured: Boolean(data.featured),
+      readingTimeMinutes: Math.max(1, Math.min(60, Math.floor(Number(data.readingTimeMinutes || 1)))),
+      publishedAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return articleId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+/**
+ * Admin-only article update preserving immutable authorId & createdAt.
+ * @param {string} articleId
+ * @param {Record<string, any>} data
+ * @param {any} [existingPublishedAt]
+ */
+export async function updateArticle(articleId, data, existingPublishedAt = null) {
+  const path = `articles/${articleId}`;
+  try {
+    const nextPublishedAt =
+      data.status === 'published' && !existingPublishedAt
+        ? serverTimestamp()
+        : existingPublishedAt || serverTimestamp();
+
+    await updateDoc(doc(db, 'articles', articleId), {
+      title: data.title,
+      slug: data.slug,
+      category: data.category,
+      excerpt: data.excerpt,
+      content: data.content,
+      coverImageUrl: data.coverImageUrl || '',
+      status: data.status === 'published' ? 'published' : 'draft',
+      featured: Boolean(data.featured),
+      readingTimeMinutes: Math.max(1, Math.min(60, Math.floor(Number(data.readingTimeMinutes || 1)))),
+      publishedAt: nextPublishedAt,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+/**
+ * Admin-only article deletion.
+ * @param {string} articleId
+ */
+export async function deleteArticle(articleId) {
+  const path = `articles/${articleId}`;
+  try {
+    await deleteDoc(doc(db, 'articles', articleId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+// ============================================================================
+// ARTICLE MEDIA STORAGE (/articleMedia/{mediaId}) — COMPRESSED RASTER PHOTOS
+// ============================================================================
+
+const mediaCache = new Map();
+const mediaInFlight = new Map();
+
+/**
+ * Admin-only upload of a compressed JPEG/WebP image into /articleMedia/{mediaId}.
+ * Returns the compact "media:<mediaId>" reference to store in Article.coverImageUrl.
+ * @param {import('firebase/auth').User} user
+ * @param {{ dataUrl: string, mimeType: 'image/jpeg' | 'image/webp', width: number, height: number, sizeBytes: number, fileName: string }} media
+ */
+export async function uploadArticleMedia(user, media) {
+  const mediaId = generateSafeDocId('med');
+  const path = `articleMedia/${mediaId}`;
+  const mimeType = media.mimeType === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  const fileName = sanitizeMediaFileName(media.fileName, mimeType);
+  const width = Math.max(1, Math.min(2000, Math.round(Number(media.width) || 1)));
+  const height = Math.max(1, Math.min(2000, Math.round(Number(media.height) || 1)));
+  const sizeBytes = Math.max(1, Math.min(ARTICLE_MEDIA_LIMITS.maxBytes, Math.round(Number(media.sizeBytes) || 1)));
+
+  try {
+    await setDoc(doc(db, 'articleMedia', mediaId), {
+      ownerId: user.uid,
+      mimeType,
+      dataUrl: media.dataUrl,
+      width,
+      height,
+      sizeBytes,
+      fileName,
+      createdAt: serverTimestamp(),
+    });
+    const refStr = `${MEDIA_REF_PREFIX}${mediaId}`;
+    mediaCache.set(mediaId, media.dataUrl);
+    return refStr;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+/**
+ * Resolves a coverImageUrl ("media:<id>", local path, or https URL) to a renderable image src.
+ * Uses an in-memory Map cache so repeat card/modal renders avoid extra Firestore reads.
+ * @param {string | null | undefined} coverImageUrl
+ */
+export async function resolveMediaUrl(coverImageUrl) {
+  const value = String(coverImageUrl ?? '').trim();
+  if (!value) return '';
+  const mediaId = extractMediaId(value);
+  if (!mediaId) return value;
+
+  if (mediaCache.has(mediaId)) {
+    return mediaCache.get(mediaId);
+  }
+  if (mediaInFlight.has(mediaId)) {
+    return mediaInFlight.get(mediaId);
+  }
+
+  const promise = (async () => {
+    try {
+      const snap = await getDoc(doc(db, 'articleMedia', mediaId));
+      if (!snap.exists()) {
+        mediaCache.set(mediaId, '');
+        return '';
+      }
+      const dataUrl = typeof snap.data()?.dataUrl === 'string' ? snap.data().dataUrl : '';
+      const isSafeRaster = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl);
+      const result = isSafeRaster ? dataUrl : '';
+      mediaCache.set(mediaId, result);
+      return result;
+    } catch (error) {
+      console.error('Failed to resolve article media:', mediaId, error);
+      return '';
+    } finally {
+      mediaInFlight.delete(mediaId);
+    }
+  })();
+
+  mediaInFlight.set(mediaId, promise);
+  return promise;
+}
+
+/**
+ * Admin-only cleanup of an unused /articleMedia/{mediaId} document.
+ * @param {string} mediaId
+ */
+export async function deleteArticleMedia(mediaId) {
+  if (!mediaId || !ARTICLE_MEDIA_LIMITS.mediaIdPattern.test(mediaId)) return;
+  const path = `articleMedia/${mediaId}`;
+  try {
+    await deleteDoc(doc(db, 'articleMedia', mediaId));
+    mediaCache.delete(mediaId);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+

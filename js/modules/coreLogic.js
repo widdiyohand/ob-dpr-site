@@ -291,3 +291,354 @@ export function buildWhatsAppUrl(phoneNumber, message = '') {
   return `${baseUrl}?text=${encodeURIComponent(trimmedMessage)}`;
 }
 
+// ============================================================================
+// EDITORIAL PUBLICATION & ADMIN CMS LOGIC
+// ============================================================================
+
+export const ADMIN_EMAILS = Object.freeze([
+  'widdiyohand91@gmail.com',
+  'infokomjakartaselatan@gmail.com',
+]);
+
+export const ARTICLE_CATEGORIES = Object.freeze([
+  'Berita',
+  'Opini',
+  'Kegiatan',
+  'Informasi',
+  'Komunitas',
+]);
+
+export const ARTICLE_LIMITS = Object.freeze({
+  titleMin: 3,
+  titleMax: 160,
+  slugMin: 3,
+  slugMax: 160,
+  slugPattern: /^[a-z0-9-]+$/,
+  excerptMin: 10,
+  excerptMax: 400,
+  contentMin: 20,
+  contentMax: 20000,
+  coverUrlMax: 500,
+  authorNameMax: 120,
+});
+
+export const COVER_IMAGE_PRESETS = Object.freeze([
+  {
+    label: 'Foto KRL Pinggiran Rel (Utama)',
+    url: '/assets/aistudio/pinggiran_rel_d02f55c5.jpg',
+  },
+  {
+    label: 'Suasana Kolaborasi Redaksi',
+    url: '/src/assets/images/ob_dpr_about_visual_1797768251321.jpg',
+  },
+  {
+    label: 'Forum & Diskusi Warga',
+    url: '/src/assets/images/ob_dpr_program_01_1797768252709.jpg',
+  },
+  {
+    label: 'Riset & Catatan Lapangan',
+    url: '/src/assets/images/ob_dpr_program_02_1797768254010.jpg',
+  },
+  {
+    label: 'Ruang Hijau & Lingkungan',
+    url: '/src/assets/images/ob_dpr_program_03_1797768252825.jpg',
+  },
+  {
+    label: 'Galeri Arsitektur Modern',
+    url: '/src/assets/images/ob_dpr_gallery_06_1797768255319.jpg',
+  },
+  {
+    label: 'Tanpa Gambar Sampul',
+    url: '',
+  },
+]);
+
+/**
+ * Checks whether an authenticated user email matches the verified admin allowlist.
+ * Always mirrored server-side by firestore.rules isAdmin().
+ * @param {string | null | undefined} email
+ * @param {boolean} [emailVerified=true]
+ */
+export function isAdminEmail(email, emailVerified = true) {
+  if (!emailVerified || typeof email !== 'string') return false;
+  return ADMIN_EMAILS.includes(email.trim().toLowerCase());
+}
+
+/**
+ * Converts a publication title into a blueprint-safe lowercase URL slug.
+ * @param {string} title
+ */
+export function slugifyTitle(title) {
+  const base = String(title || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, ARTICLE_LIMITS.slugMax);
+  return base;
+}
+
+/**
+ * Estimates reading time in minutes (1..60) from plain-text article content.
+ * @param {string} text
+ */
+export function estimateReadingTime(text) {
+  const words = String(text || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const minutes = Math.ceil(words / 200);
+  return Math.max(1, Math.min(60, minutes || 1));
+}
+
+export const MEDIA_REF_PREFIX = 'media:';
+
+export const ARTICLE_MEDIA_LIMITS = Object.freeze({
+  maxEdge: 1080,
+  targetMaxBytes: 220000,
+  maxBytes: 250000,
+  maxDataUrlLen: 320000,
+  maxFileSizeInputBytes: 15 * 1024 * 1024,
+  allowedInputMimes: Object.freeze(['image/jpeg', 'image/png', 'image/webp']),
+  fileNameMax: 160,
+  mediaIdPattern: /^[a-zA-Z0-9_-]+$/,
+});
+
+/**
+ * Extracts a safe mediaId from a "media:<id>" coverImageUrl reference, or returns null.
+ * @param {string | null | undefined} url
+ */
+export function extractMediaId(url) {
+  const value = String(url ?? '').trim();
+  if (!value.startsWith(MEDIA_REF_PREFIX)) return null;
+  const id = value.slice(MEDIA_REF_PREFIX.length);
+  if (id.length < 1 || id.length > 128 || !ARTICLE_MEDIA_LIMITS.mediaIdPattern.test(id)) {
+    return null;
+  }
+  return id;
+}
+
+/**
+ * Checks whether a selected file MIME type is supported for admin photo upload.
+ * @param {string | null | undefined} mimeType
+ */
+export function isAllowedUploadMime(mimeType) {
+  return ARTICLE_MEDIA_LIMITS.allowedInputMimes.includes(String(mimeType ?? '').toLowerCase());
+}
+
+/**
+ * Computes proportional resized image dimensions capped at maxEdge.
+ * Never upscales images smaller than maxEdge.
+ * @param {number} width
+ * @param {number} height
+ * @param {number} [maxEdge=1080]
+ */
+export function computeCompressedDimensions(width, height, maxEdge = ARTICLE_MEDIA_LIMITS.maxEdge) {
+  const safeW = Math.max(1, Math.floor(Number(width) || 1));
+  const safeH = Math.max(1, Math.floor(Number(height) || 1));
+  const safeMax = Math.max(64, Math.floor(Number(maxEdge) || ARTICLE_MEDIA_LIMITS.maxEdge));
+  const longest = Math.max(safeW, safeH);
+  if (longest <= safeMax) {
+    return { width: safeW, height: safeH };
+  }
+  const ratio = safeMax / longest;
+  return {
+    width: Math.max(1, Math.round(safeW * ratio)),
+    height: Math.max(1, Math.round(safeH * ratio)),
+  };
+}
+
+/**
+ * Sanitizes an uploaded filename to a clean, bounded label for Firestore storage.
+ * @param {string | null | undefined} name
+ * @param {'image/jpeg' | 'image/webp'} [mimeType='image/jpeg']
+ */
+export function sanitizeMediaFileName(name, mimeType = 'image/jpeg') {
+  const ext = mimeType === 'image/webp' ? '.webp' : '.jpg';
+  const raw = String(name ?? '')
+    .trim()
+    .replace(/\.[^./\\]+$/, '')
+    .replace(/[^a-zA-Z0-9._\-\s]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const base = (raw || 'foto-publikasi').slice(0, ARTICLE_MEDIA_LIMITS.fileNameMax - ext.length);
+  return `${base}${ext}`;
+}
+
+/**
+ * Formats byte size into a compact Indonesian-friendly KB/MB label.
+ * @param {number} bytes
+ */
+export function formatFileSizeLabel(bytes) {
+  const safe = Math.max(0, Number(bytes) || 0);
+  if (safe < 1024) return `${Math.round(safe)} B`;
+  const kb = safe / 1024;
+  if (kb < 1024) return `${Math.round(kb)} KB`;
+  return `${(kb / 1024).toFixed(1)} MB`;
+}
+
+/**
+ * Checks cover image URL against the exact firestore.rules whitelist.
+ * Allows empty string, safe local paths starting with "/", "https://" URLs, or "media:<id>".
+ * @param {string} url
+ */
+export function isValidCoverImageUrl(url) {
+  const value = String(url ?? '').trim();
+  if (value.length > ARTICLE_LIMITS.coverUrlMax) return false;
+  if (value === '') return true;
+  if (value.startsWith('https://')) return true;
+  if (extractMediaId(value) !== null) return true;
+  return /^\/[a-zA-Z0-9_./-]+$/.test(value);
+}
+
+/**
+ * Validates and normalizes an Article payload before saving to Firestore.
+ * Synchronized verbatim with firebase-blueprint.json and firestore.rules.
+ * @param {Record<string, unknown>} input
+ */
+export function validateArticlePayload(input) {
+  const title = String(input?.title ?? '').trim();
+  const rawSlug = String(input?.slug ?? '').trim();
+  const slug = slugifyTitle(rawSlug || title);
+  const category = String(input?.category ?? 'Berita').trim();
+  const excerpt = String(input?.excerpt ?? '').trim();
+  const content = String(input?.content ?? '').trim();
+  const coverImageUrl = String(input?.coverImageUrl ?? '').trim();
+  const status = input?.status === 'published' ? 'published' : 'draft';
+  const featured = Boolean(input?.featured);
+  const readingTimeMinutes = estimateReadingTime(content);
+
+  const errors = {};
+
+  if (title.length < ARTICLE_LIMITS.titleMin) {
+    errors.title = `Judul berita minimal ${ARTICLE_LIMITS.titleMin} karakter.`;
+  } else if (title.length > ARTICLE_LIMITS.titleMax) {
+    errors.title = `Judul berita maksimal ${ARTICLE_LIMITS.titleMax} karakter.`;
+  }
+
+  if (slug.length < ARTICLE_LIMITS.slugMin || !ARTICLE_LIMITS.slugPattern.test(slug)) {
+    errors.slug = 'Slug URL minimal 3 karakter (huruf kecil, angka, dan tanda hubung).';
+  }
+
+  if (!ARTICLE_CATEGORIES.includes(category)) {
+    errors.category = 'Pilih kategori publikasi yang tersedia.';
+  }
+
+  if (excerpt.length < ARTICLE_LIMITS.excerptMin) {
+    errors.excerpt = `Ringkasan minimal ${ARTICLE_LIMITS.excerptMin} karakter.`;
+  } else if (excerpt.length > ARTICLE_LIMITS.excerptMax) {
+    errors.excerpt = `Ringkasan maksimal ${ARTICLE_LIMITS.excerptMax} karakter.`;
+  }
+
+  if (content.length < ARTICLE_LIMITS.contentMin) {
+    errors.content = `Isi berita minimal ${ARTICLE_LIMITS.contentMin} karakter.`;
+  } else if (content.length > ARTICLE_LIMITS.contentMax) {
+    errors.content = `Isi berita maksimal ${ARTICLE_LIMITS.contentMax} karakter.`;
+  }
+
+  if (!isValidCoverImageUrl(coverImageUrl)) {
+    errors.coverImageUrl = 'Gunakan URL https:// yang valid atau path gambar lokal yang diawali "/".';
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+    sanitized: {
+      title: title.slice(0, ARTICLE_LIMITS.titleMax),
+      slug: slug.slice(0, ARTICLE_LIMITS.slugMax),
+      category,
+      excerpt: excerpt.slice(0, ARTICLE_LIMITS.excerptMax),
+      content: content.slice(0, ARTICLE_LIMITS.contentMax),
+      coverImageUrl: coverImageUrl.slice(0, ARTICLE_LIMITS.coverUrlMax),
+      status,
+      featured,
+      readingTimeMinutes,
+    },
+  };
+}
+
+/**
+ * Splits plain-text article body into clean paragraphs separated by blank lines.
+ * Used for safe DOM rendering without innerHTML.
+ * @param {string} content
+ */
+export function splitParagraphs(content) {
+  return String(content || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Formats a Firestore Timestamp, Date, or epoch ms into concise Indonesian date text.
+ * @param {any} value
+ */
+export function formatIndonesianDate(value) {
+  if (!value) return 'Baru saja';
+  let date = null;
+  if (typeof value?.toDate === 'function') {
+    date = value.toDate();
+  } else if (value instanceof Date) {
+    date = value;
+  } else if (typeof value === 'number' || typeof value === 'string') {
+    const parsed = new Date(value);
+    if (!Number.isNaN(parsed.getTime())) date = parsed;
+  } else if (typeof value?.seconds === 'number') {
+    date = new Date(value.seconds * 1000);
+  }
+  if (!date) return 'Baru saja';
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+  } catch {
+    return date.toLocaleDateString();
+  }
+}
+
+/**
+ * Explicit admin-only starter articles (NEVER auto-seeded on mount).
+ */
+export const DEFAULT_SEED_ARTICLES = Object.freeze([
+  {
+    title: 'Dari Pinggiran Rel, Cerita Warga Layak Didengar dengan Utuh',
+    slug: 'dari-pinggiran-rel-cerita-warga-layak-didengar',
+    category: 'Opini',
+    excerpt:
+      'Setiap pagi bunyi kereta komuter menjadi penanda ritme kehidupan warga sekitar rel. OB-DPR hadir merawat obrolan santai yang tetap jernih dan bisa dipercaya.',
+    content:
+      'Setiap pagi sebelum matahari benar-benar tinggi, aktivitas di sepanjang pinggiran rel sudah bergerak cepat. Pedagang sarapan menata lapak, pekerja mengejar jadwal komuter, dan warga saling bertukar kabar singkat di sudut gang.\n\nBagi kami di OB-DPR (Obrolan Banser Daerah Pinggiran Rel), kabar kecil dari keseharian masyarakat punya nilai besar ketika disampaikan dengan cara yang jujur, tenang, dan mudah dipahami.\n\nRuang media tidak harus selalu kaku atau penuh sensasi. Justru dari obrolan santai yang berpegang pada fakta, kepercayaan pembaca tumbuh dan ruang komunikasi positif bisa terus terjaga.',
+    coverImageUrl: '/assets/aistudio/pinggiran_rel_d02f55c5.jpg',
+    status: 'published',
+    featured: true,
+  },
+  {
+    title: 'Panduan Singkat Berbagi Informasi yang Terpercaya di Lingkungan Warga',
+    slug: 'panduan-berbagi-informasi-terpercaya-di-lingkungan-warga',
+    category: 'Informasi',
+    excerpt:
+      'Sebelum meneruskan pesan di grup warga, ada tiga kebiasaan sederhana yang membantu mencegah salah paham dan kabar simpang siur.',
+    content:
+      'Di era pesan instan, satu kabar bisa menyebar ke puluhan grup dalam hitungan menit. Sayangnya, tidak semua informasi yang lewat sudah diperiksa konteks dan waktunya.\n\nPertama, periksa sumber asal dan tanggal kejadian agar kabar lama tidak disalahpahami sebagai peristiwa hari ini. Kedua, baca isi pesan secara utuh sebelum membagikan, bukan hanya judulnya saja.\n\nKetiga, bila menyangkut fasilitas umum atau kegiatan warga, konfirmasi langsung melalui kanal resmi atau pengurus setempat. Redaksi OB-DPR selalu terbuka menerima pertanyaan dan verifikasi ringan lewat WhatsApp Live.',
+    coverImageUrl: '/src/assets/images/ob_dpr_program_01_1797768252709.jpg',
+    status: 'published',
+    featured: false,
+  },
+  {
+    title: 'Menjaga Kebersamaan Lewat Obrolan Rutin dan Ruang Diskusi Terbuka',
+    slug: 'menjaga-kebersamaan-lewat-obrolan-rutin-dan-diskusi',
+    category: 'Komunitas',
+    excerpt:
+      'Catatan ringan tentang bagaimana komunikasi yang santai dan saling mendengar mempererat hubungan antarwarga lintas usia.',
+    content:
+      'Tidak semua persoalan lingkungan perlu diselesaikan dengan rapat resmi yang panjang. Banyak gagasan sederhana justru lahir saat warga duduk bersama, saling mendengar tanpa terburu-buru menyimpulkan.\n\nOB-DPR berupaya menjadi jembatan kecil yang merangkum cerita, kegiatan, dan aspirasi keseharian tersebut ke dalam tulisan ringan yang enak dibaca di sela waktu istirahat.\n\nJika Anda memiliki cerita inspiratif, jadwal kegiatan positif, atau isu lingkungan sekitar yang patut diangkat, kirimkan langsung melalui formulir kontak atau WhatsApp Live redaksi kami.',
+    coverImageUrl: '/src/assets/images/ob_dpr_program_03_1797768252825.jpg',
+    status: 'published',
+    featured: false,
+  },
+]);
+
+

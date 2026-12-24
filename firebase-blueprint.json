@@ -175,6 +175,175 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Publicly readable OB-DPR news/blog publication managed exclusively by verified admin editors.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin author who created the article."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the redaksi/admin author."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Headline of the publication."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-safe lowercase slug for the article."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Berita",
+            "Opini",
+            "Kegiatan",
+            "Informasi",
+            "Komunitas"
+          ],
+          "description": "Publication category."
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Short summary displayed on cards and previews."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 20000,
+          "description": "Full plain-text body content of the article (paragraphs separated by blank lines)."
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Empty string, safe local path starting with /, https:// URL, or uploaded media:<id> reference."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "published"
+          ],
+          "description": "Editorial status controlling public visibility."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether this article is highlighted as the lead story."
+        },
+        "readingTimeMinutes": {
+          "type": "integer",
+          "description": "Estimated reading time in minutes (1 to 60)."
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp used for ordering published items."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "title",
+        "slug",
+        "category",
+        "excerpt",
+        "content",
+        "coverImageUrl",
+        "status",
+        "featured",
+        "readingTimeMinutes",
+        "publishedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ArticleMedia": {
+      "title": "ArticleMedia",
+      "description": "Compressed immutable publication image (JPEG/WebP, max ~240KB binary) uploaded by verified admins.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the uploading admin."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": [
+            "image/jpeg",
+            "image/webp"
+          ],
+          "description": "Safe raster image MIME type (no SVG/HTML)."
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 100,
+          "maxLength": 320000,
+          "description": "Compressed base64 data URL strictly matching JPEG or WebP."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Image pixel width after resizing (1 to 2000)."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Image pixel height after resizing (1 to 2000)."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Approximate compressed binary byte size (1 to 250000)."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Sanitized original filename for display."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when uploaded."
+        }
+      },
+      "required": [
+        "ownerId",
+        "mimeType",
+        "dataUrl",
+        "width",
+        "height",
+        "sizeBytes",
+        "fileName",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -195,6 +364,18 @@
         "$ref": "#/entities/ContactInquiry"
       },
       "description": "Owner-isolated contact inquiries submitted from the Hubungi Kami form."
+    },
+    "/articles/{articleId}": {
+      "schema": {
+        "$ref": "#/entities/Article"
+      },
+      "description": "Editorial publications: published items are publicly readable; drafts and writes are admin-only."
+    },
+    "/articleMedia/{mediaId}": {
+      "schema": {
+        "$ref": "#/entities/ArticleMedia"
+      },
+      "description": "Immutable compressed images referenced by articles via media:<id>. Public get by ID, no list, admin-only create/delete."
     }
   }
 }

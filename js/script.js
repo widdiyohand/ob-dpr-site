@@ -1,116 +1,99 @@
 /**
  * OB-DPR Main Vanilla JavaScript (ES6+)
- * Handles sticky navbar, mobile hamburger menu, smooth scroll, Intersection Observer
- * scroll reveal, modals, gallery lightbox, contact form, Firebase Auth/Firestore,
- * and the Editable Layered SVG Studio (DOMPurify + Nano Banana 3).
+ * Handles Saidwell-inspired editorial navigation, live Firestore publications feed,
+ * Article Reader modal, dedicated #admin Redaksi CMS (Create/Read/Update/Delete),
+ * gallery lightbox, contact form, WhatsApp Live click-to-chat, Firebase Auth,
+ * and Editable Layered SVG Studio.
  */
 
 import DOMPurify from 'dompurify';
 import {
+  ARTICLE_MEDIA_LIMITS,
+  COVER_IMAGE_PRESETS,
+  DEFAULT_SEED_ARTICLES,
   SVG_TEMPLATES,
   WHATSAPP_CONFIG,
   buildWhatsAppUrl,
+  computeCompressedDimensions,
+  estimateReadingTime,
+  extractMediaId,
+  formatFileSizeLabel,
+  formatIndonesianDate,
+  isAdminEmail,
+  isAllowedUploadMime,
+  isValidCoverImageUrl,
   prepareLayerProjectPayload,
+  sanitizeMediaFileName,
+  slugifyTitle,
+  splitParagraphs,
   toggleBookmarkList,
+  validateArticlePayload,
   validateContactForm,
   wrapGalleryIndex,
 } from './modules/coreLogic.js';
 import {
   archiveUserInquiry,
+  createArticle,
   createLayerProject,
   createUserInquiry,
+  deleteArticle,
+  deleteArticleMedia,
   deleteLayerProject,
   deleteUserInquiry,
   ensureUserProfile,
+  listAllArticlesForAdmin,
   listLayerProjects,
+  listPublishedArticles,
   listUserInquiries,
   logOutUser,
+  resolveMediaUrl,
   saveUserBookmarks,
   signInWithGoogle,
   subscribeAuthState,
+  updateArticle,
+  uploadArticleMedia,
 } from './modules/firebaseService.js';
 
 // ============================================================================
-// EDITABLE PLACEHOLDER DATA REGISTRY (FEATURE & PROGRAM DETAILS, GALLERY)
+// GALLERY REGISTRY
 // ============================================================================
-
-const FEATURE_DETAILS = {
-  'feature-01': {
-    meta: 'Layanan 01 · OB-DPR',
-    title: '[FEATURE 01]',
-    body: '[TULIS PENJELASAN LENGKAP LAYANAN ATAU FITUR 01 OB-DPR DI SINI. BAGIAN INI DAPAT DIUBAH DENGAN PROSEDUR, MANFAAT, DAN RUANG LINGKUP RESMI.]',
-  },
-  'feature-02': {
-    meta: 'Layanan 02 · OB-DPR',
-    title: '[FEATURE 02]',
-    body: '[TULIS PENJELASAN LENGKAP LAYANAN ATAU FITUR 02 OB-DPR DI SINI. BAGIAN INI DAPAT DIUBAH DENGAN PROSEDUR, MANFAAT, DAN RUANG LINGKUP RESMI.]',
-  },
-  'feature-03': {
-    meta: 'Layanan 03 · OB-DPR',
-    title: '[FEATURE 03]',
-    body: '[TULIS PENJELASAN LENGKAP LAYANAN ATAU FITUR 03 OB-DPR DI SINI. BAGIAN INI DAPAT DIUBAH DENGAN PROSEDUR, MANFAAT, DAN RUANG LINGKUP RESMI.]',
-  },
-  'feature-04': {
-    meta: 'Layanan 04 · OB-DPR',
-    title: '[FEATURE 04]',
-    body: '[TULIS PENJELASAN LENGKAP LAYANAN ATAU FITUR 04 OB-DPR DI SINI. BAGIAN INI DAPAT DIUBAH DENGAN PROSEDUR, MANFAAT, DAN RUANG LINGKUP RESMI.]',
-  },
-};
-
-const PROGRAM_DETAILS = {
-  'program-01': {
-    meta: '[KATEGORI: KEGIATAN] · [TANGGAL 01]',
-    title: '[JUDUL PROGRAM ATAU KEGIATAN 01 OB-DPR]',
-    body: '[TULIS ARTIKEL LENGKAP, AGENDA, ATAU PENGUMUMAN KEGIATAN 01 OB-DPR DI SINI. KONTEN INI SIAP DIGANTI DENGAN INFORMASI RESMI.]',
-  },
-  'program-02': {
-    meta: '[KATEGORI: PROGRAM] · [TANGGAL 02]',
-    title: '[JUDUL PROGRAM ATAU KEGIATAN 02 OB-DPR]',
-    body: '[TULIS ARTIKEL LENGKAP, AGENDA, ATAU PENGUMUMAN PROGRAM 02 OB-DPR DI SINI. KONTEN INI SIAP DIGANTI DENGAN INFORMASI RESMI.]',
-  },
-  'program-03': {
-    meta: '[KATEGORI: INFORMASI] · [TANGGAL 03]',
-    title: '[JUDUL PROGRAM ATAU KEGIATAN 03 OB-DPR]',
-    body: '[TULIS ARTIKEL LENGKAP, AGENDA, ATAU PENGUMUMAN INFORMASI 03 OB-DPR DI SINI. KONTEN INI SIAP DIGANTI DENGAN INFORMASI RESMI.]',
-  },
-};
 
 const GALLERY_ITEMS = [
   {
-    src: '/src/assets/images/ob_dpr_hero_visual_1797768249964.jpg',
-    alt: 'Dokumentasi 01 — Ruang atrium modern OB-DPR',
-    title: '[JUDUL DOKUMENTASI 01]',
-    desc: '[KETERANGAN SINGKAT DOKUMENTASI KEGIATAN 01 OB-DPR]',
+    src: '/assets/aistudio/pinggiran_rel_d02f55c5.jpg',
+    alt: 'Kereta komuter melintas di jalur rel pinggiran permukiman warga',
+    title: 'Jalur Pinggiran Rel',
+    desc: 'Denyut keseharian warga sekitar lintasan kereta komuter.',
   },
   {
     src: '/src/assets/images/ob_dpr_about_visual_1797768251321.jpg',
-    alt: 'Dokumentasi 02 — Ruang rapat kolaboratif OB-DPR',
-    title: '[JUDUL DOKUMENTASI 02]',
-    desc: '[KETERANGAN SINGKAT DOKUMENTASI KEGIATAN 02 OB-DPR]',
+    alt: 'Ruang diskusi dan kolaborasi OB-DPR',
+    title: 'Ruang Kolaborasi',
+    desc: 'Pertemuan ide, verifikasi, dan penyusunan liputan warga.',
   },
   {
     src: '/src/assets/images/ob_dpr_program_01_1797768252709.jpg',
-    alt: 'Dokumentasi 03 — Forum seminar OB-DPR',
-    title: '[JUDUL DOKUMENTASI 03]',
-    desc: '[KETERANGAN SINGKAT DOKUMENTASI KEGIATAN 03 OB-DPR]',
+    alt: 'Forum diskusi dan obrolan bersama masyarakat',
+    title: 'Forum Obrolan',
+    desc: 'Ruang saling mendengar dan bertukar pandangan positif.',
   },
   {
     src: '/src/assets/images/ob_dpr_program_02_1797768254010.jpg',
-    alt: 'Dokumentasi 04 — Sesi riset dan perumusan OB-DPR',
-    title: '[JUDUL DOKUMENTASI 04]',
-    desc: '[KETERANGAN SINGKAT DOKUMENTASI KEGIATAN 04 OB-DPR]',
+    alt: 'Sesi catatan dan perumusan informasi',
+    title: 'Catatan Redaksi',
+    desc: 'Merangkum fakta agar tetap mudah dipahami pembaca.',
   },
   {
     src: '/src/assets/images/ob_dpr_program_03_1797768252825.jpg',
-    alt: 'Dokumentasi 05 — Lingkungan plaza hijau OB-DPR',
-    title: '[JUDUL DOKUMENTASI 05]',
-    desc: '[KETERANGAN SINGKAT DOKUMENTASI KEGIATAN 05 OB-DPR]',
+    alt: 'Suasana ruang terbuka dan lingkungan hijau',
+    title: 'Ruang Terbuka',
+    desc: 'Obrolan santai di sela kegiatan keseharian masyarakat.',
   },
   {
     src: '/src/assets/images/ob_dpr_gallery_06_1797768255319.jpg',
-    alt: 'Dokumentasi 06 — Galeri lobi utama OB-DPR',
-    title: '[JUDUL DOKUMENTASI 06]',
-    desc: '[KETERANGAN SINGKAT DOKUMENTASI KEGIATAN 06 OB-DPR]',
+    alt: 'Dokumentasi arsitektur ruang baca dan galeri',
+    title: 'Arsip Visual',
+    desc: 'Kumpulan dokumentasi lintas edisi OB-DPR.',
   },
 ];
 
@@ -122,9 +105,24 @@ const LOCAL_BOOKMARKS_KEY = 'ob_dpr_local_bookmarks';
 
 const state = {
   currentUser: null,
+  isAdmin: false,
   bookmarks: loadLocalBookmarks(),
   lightboxIndex: 0,
   lastFocusedElement: null,
+  // Public publications
+  publishedArticles: [],
+  publicArticlesLoaded: false,
+  publicCategoryFilter: 'all',
+  activeReaderArticle: null,
+  // Admin CMS
+  adminArticles: [],
+  adminStatusFilter: 'all',
+  adminSearchQuery: '',
+  slugManuallyEdited: false,
+  pendingDeleteArticle: null,
+  pendingUploadedMedia: null,
+  editingOriginalCoverUrl: '',
+  // SVG Studio
   activeTemplateKey: 'emblem',
   activeSource: 'template',
   activePrompt: SVG_TEMPLATES.emblem.prompt,
@@ -147,12 +145,59 @@ function persistLocalBookmarks(list) {
   try {
     window.localStorage.setItem(LOCAL_BOOKMARKS_KEY, JSON.stringify(list));
   } catch {
-    // Ignore storage quota errors in restricted browsers
+    // Ignore storage quota errors
   }
 }
 
 // ============================================================================
-// 1. STICKY NAVBAR, SCROLLSPY, HAMBURGER MENU & BACK-TO-TOP
+// 1. ROUTING (#admin <-> Public Site)
+// ============================================================================
+
+function syncRouteView() {
+  const isAdminRoute = window.location.hash === '#admin';
+  const publicSite = document.getElementById('publicSite');
+  const adminView = document.getElementById('adminView');
+  const backToTopBtn = document.getElementById('backToTopBtn');
+
+  if (publicSite) publicSite.hidden = isAdminRoute;
+  if (adminView) adminView.hidden = !isAdminRoute;
+  if (isAdminRoute && backToTopBtn) backToTopBtn.hidden = true;
+
+  if (isAdminRoute) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    renderAdminAuthState();
+    if (state.isAdmin) {
+      refreshAdminArticles();
+    }
+  }
+}
+
+function initRouteNavigation() {
+  document.querySelectorAll('[data-open-admin]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (window.location.hash !== '#admin') {
+        window.location.hash = '#admin';
+      } else {
+        syncRouteView();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-close-admin]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.location.hash = '#home';
+      syncRouteView();
+    });
+  });
+
+  window.addEventListener('hashchange', syncRouteView);
+  syncRouteView();
+}
+
+// ============================================================================
+// 2. STICKY NAVBAR, SCROLLSPY, HAMBURGER MENU & BACK-TO-TOP
 // ============================================================================
 
 function initNavigation() {
@@ -161,7 +206,7 @@ function initNavigation() {
   const hamburgerBtn = document.getElementById('hamburgerBtn');
   const backToTopBtn = document.getElementById('backToTopBtn');
   const navLinks = Array.from(document.querySelectorAll('.main-nav .nav-link'));
-  const sectionIds = ['home', 'about', 'services', 'program', 'gallery', 'contact'];
+  const sectionIds = ['home', 'program', 'about', 'gallery', 'contact'];
   const sections = sectionIds
     .map((id) => document.getElementById(id))
     .filter((el) => el !== null);
@@ -183,7 +228,6 @@ function initNavigation() {
     setMenuOpen(!isOpen);
   });
 
-  // Close mobile menu when any link or mobile CTA is clicked
   mainNav?.addEventListener('click', (event) => {
     const target = event.target;
     if (target instanceof HTMLElement && target.closest('a')) {
@@ -191,7 +235,6 @@ function initNavigation() {
     }
   });
 
-  // Close mobile menu on outside click
   document.addEventListener('click', (event) => {
     if (!mainNav?.classList.contains('is-open')) return;
     const target = event.target;
@@ -204,7 +247,6 @@ function initNavigation() {
     }
   });
 
-  // Close mobile menu on Escape key
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && mainNav?.classList.contains('is-open')) {
       setMenuOpen(false);
@@ -212,8 +254,11 @@ function initNavigation() {
     }
   });
 
-  // Scroll listener for sticky shadow, back-to-top, and active nav highlight
   function handleScroll() {
+    if (window.location.hash === '#admin') {
+      if (backToTopBtn) backToTopBtn.hidden = true;
+      return;
+    }
     const scrollY = window.scrollY || window.pageYOffset;
     header?.classList.toggle('is-scrolled', scrollY > 18);
     if (backToTopBtn) {
@@ -243,7 +288,7 @@ function initNavigation() {
 }
 
 // ============================================================================
-// 2. INTERSECTION OBSERVER SCROLL REVEAL
+// 3. INTERSECTION OBSERVER SCROLL REVEAL
 // ============================================================================
 
 function initScrollReveal() {
@@ -264,128 +309,1175 @@ function initScrollReveal() {
         }
       }
     },
-    { threshold: 0.12, rootMargin: '0px 0px -30px 0px' },
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
   );
 
   elements.forEach((el) => observer.observe(el));
 }
 
 // ============================================================================
-// 3. FEATURE & PROGRAM DETAIL MODAL + PROGRAM FILTERS & BOOKMARKS
+// 4. ARTICLE READER MODAL (USED BY PUBLIC SITE & ADMIN PREVIEW)
 // ============================================================================
 
-function initModalsAndPrograms() {
-  const detailModal = document.getElementById('detailModal');
-  const detailCloseBtn = document.getElementById('detailCloseBtn');
-  const detailDismissBtn = document.getElementById('detailDismissBtn');
-  const detailContactLink = document.getElementById('detailContactLink');
-  const detailMeta = document.getElementById('detailModalMeta');
-  const detailTitle = document.getElementById('detailModalTitle');
-  const detailBody = document.getElementById('detailModalBody');
+function openArticleReader(article) {
+  const modal = document.getElementById('articleReaderModal');
+  const metaEl = document.getElementById('readerMeta');
+  const titleEl = document.getElementById('readerTitle');
+  const excerptEl = document.getElementById('readerExcerpt');
+  const coverWrap = document.getElementById('readerCoverWrap');
+  const coverImg = document.getElementById('readerCoverImage');
+  const bodyEl = document.getElementById('readerBody');
+  const closeBtn = document.getElementById('readerCloseBtn');
 
-  function openDetailModal(item) {
-    if (!detailModal || !item) return;
-    state.lastFocusedElement = document.activeElement;
-    if (detailMeta) detailMeta.textContent = item.meta;
-    if (detailTitle) detailTitle.textContent = item.title;
-    if (detailBody) detailBody.textContent = item.body;
-    detailModal.hidden = false;
-    detailCloseBtn?.focus();
+  if (!modal || !article) return;
+
+  state.lastFocusedElement = document.activeElement;
+  state.activeReaderArticle = article;
+
+  const dateText = formatIndonesianDate(article.publishedAt || article.updatedAt || article.createdAt);
+  const readTime = `${article.readingTimeMinutes || estimateReadingTime(article.content)} mnt baca`;
+  const author = article.authorName || 'Redaksi OB-DPR';
+
+  if (metaEl) {
+    metaEl.textContent = `${article.category || 'Berita'} · ${dateText} · ${readTime} · ${author}`;
   }
+  if (titleEl) titleEl.textContent = article.title || '';
+  if (excerptEl) excerptEl.textContent = article.excerpt || '';
 
-  function closeDetailModal() {
-    if (!detailModal || detailModal.hidden) return;
-    detailModal.hidden = true;
-    if (state.lastFocusedElement instanceof HTMLElement) {
-      state.lastFocusedElement.focus();
+  if (coverWrap && coverImg instanceof HTMLImageElement) {
+    if (article.coverImageUrl && isValidCoverImageUrl(article.coverImageUrl)) {
+      coverImg.alt = article.title || 'Gambar sampul artikel OB-DPR';
+      applyResolvedImage(coverImg, article.coverImageUrl, coverWrap);
+    } else {
+      coverWrap.hidden = true;
+      coverImg.src = '';
     }
   }
 
-  document.querySelectorAll('.js-open-feature').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-feature-id');
-      if (id && FEATURE_DETAILS[id]) {
-        openDetailModal(FEATURE_DETAILS[id]);
-      }
-    });
-  });
-
-  document.querySelectorAll('.js-open-program').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-program-id');
-      if (id && PROGRAM_DETAILS[id]) {
-        openDetailModal(PROGRAM_DETAILS[id]);
-      }
-    });
-  });
-
-  detailCloseBtn?.addEventListener('click', closeDetailModal);
-  detailDismissBtn?.addEventListener('click', closeDetailModal);
-  detailContactLink?.addEventListener('click', closeDetailModal);
-  detailModal?.addEventListener('click', (event) => {
-    if (event.target === detailModal) closeDetailModal();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && detailModal && !detailModal.hidden) {
-      closeDetailModal();
-    }
-  });
-
-  // Program category filtering
-  const filterButtons = Array.from(document.querySelectorAll('[data-program-filter]'));
-  const programCards = Array.from(document.querySelectorAll('.program-card'));
-
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-program-filter') || 'all';
-      filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-      programCards.forEach((card) => {
-        const category = card.getAttribute('data-category');
-        card.hidden = filter !== 'all' && category !== filter;
+  if (bodyEl) {
+    bodyEl.innerHTML = '';
+    const paragraphs = splitParagraphs(article.content);
+    if (paragraphs.length === 0) {
+      const p = document.createElement('p');
+      p.textContent = article.content || '';
+      bodyEl.appendChild(p);
+    } else {
+      paragraphs.forEach((text) => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        bodyEl.appendChild(p);
       });
-    });
-  });
+    }
+  }
 
-  // Program Bookmarks
-  document.querySelectorAll('.js-bookmark-program').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const programId = btn.getAttribute('data-program-id');
-      if (!programId) return;
-      const nextBookmarks = toggleBookmarkList(state.bookmarks, programId);
-      state.bookmarks = nextBookmarks;
-      persistLocalBookmarks(nextBookmarks);
-      renderBookmarkButtons();
-
-      if (state.currentUser) {
-        try {
-          await saveUserBookmarks(state.currentUser.uid, nextBookmarks);
-        } catch (error) {
-          console.error('Failed to sync bookmarks:', error);
-        }
-      }
-    });
-  });
-
-  renderBookmarkButtons();
+  updateReaderBookmarkButton();
+  modal.hidden = false;
+  closeBtn?.focus();
 }
 
-function renderBookmarkButtons() {
-  document.querySelectorAll('.js-bookmark-program').forEach((btn) => {
-    const programId = btn.getAttribute('data-program-id');
-    const isSaved = programId ? state.bookmarks.includes(programId) : false;
-    btn.setAttribute('aria-pressed', String(isSaved));
-    btn.textContent = isSaved ? 'Tersimpan' : 'Simpan';
-  });
+function closeArticleReader() {
+  const modal = document.getElementById('articleReaderModal');
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  state.activeReaderArticle = null;
+  if (state.lastFocusedElement instanceof HTMLElement) {
+    state.lastFocusedElement.focus();
+  }
+}
 
+function updateReaderBookmarkButton() {
+  const btn = document.getElementById('readerBookmarkBtn');
+  if (!btn || !state.activeReaderArticle) return;
+  const isSaved = state.bookmarks.includes(state.activeReaderArticle.id);
+  btn.setAttribute('aria-pressed', String(isSaved));
+  btn.textContent = isSaved ? 'Tersimpan' : 'Simpan Artikel';
+}
+
+async function handleToggleBookmark(articleId) {
+  if (!articleId) return;
+  const nextBookmarks = toggleBookmarkList(state.bookmarks, articleId);
+  state.bookmarks = nextBookmarks;
+  persistLocalBookmarks(nextBookmarks);
+  renderBookmarkCounters();
+  updateReaderBookmarkButton();
+  renderPublicArticles();
+
+  if (state.currentUser) {
+    try {
+      await saveUserBookmarks(state.currentUser.uid, nextBookmarks);
+    } catch (error) {
+      console.error('Failed to sync bookmarks:', error);
+    }
+  }
+}
+
+function renderBookmarkCounters() {
   const summaryEl = document.getElementById('authBookmarkSummary');
   if (summaryEl) {
-    summaryEl.textContent = `${state.bookmarks.length} program tersimpan`;
+    summaryEl.textContent = `${state.bookmarks.length} berita tersimpan`;
+  }
+}
+
+function initArticleReaderModal() {
+  const modal = document.getElementById('articleReaderModal');
+  const closeBtn = document.getElementById('readerCloseBtn');
+  const dismissBtn = document.getElementById('readerDismissBtn');
+  const bookmarkBtn = document.getElementById('readerBookmarkBtn');
+
+  closeBtn?.addEventListener('click', closeArticleReader);
+  dismissBtn?.addEventListener('click', closeArticleReader);
+  bookmarkBtn?.addEventListener('click', () => {
+    if (state.activeReaderArticle?.id) {
+      handleToggleBookmark(state.activeReaderArticle.id);
+    }
+  });
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) closeArticleReader();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal && !modal.hidden) {
+      closeArticleReader();
+    }
+  });
+}
+
+// ============================================================================
+// 5. PUBLIC 3-TIER EDITORIAL PUBLICATIONS FEED
+// ============================================================================
+
+function buildMetaLine(article) {
+  const p = document.createElement('p');
+  p.className = 'meta-line';
+  const dateText = formatIndonesianDate(article.publishedAt || article.createdAt);
+  const readTime = `${article.readingTimeMinutes || estimateReadingTime(article.content)} mnt baca`;
+  p.textContent = `${article.category || 'Berita'} · ${dateText} · ${readTime}`;
+  return p;
+}
+
+function buildStoryActions(article) {
+  const footer = document.createElement('div');
+  footer.className = 'story-actions';
+
+  const readBtn = document.createElement('button');
+  readBtn.type = 'button';
+  readBtn.className = 'text-action-btn';
+  readBtn.textContent = 'Baca Selengkapnya →';
+  readBtn.addEventListener('click', () => openArticleReader(article));
+
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'button';
+  saveBtn.className = 'bookmark-btn';
+  const isSaved = state.bookmarks.includes(article.id);
+  saveBtn.setAttribute('aria-pressed', String(isSaved));
+  saveBtn.textContent = isSaved ? 'Tersimpan' : 'Simpan';
+  saveBtn.addEventListener('click', () => handleToggleBookmark(article.id));
+
+  footer.append(readBtn, saveBtn);
+  return footer;
+}
+
+function renderPublicArticles() {
+  const container = document.getElementById('publicArticlesContainer');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  const filtered = state.publishedArticles.filter(
+    (art) => state.publicCategoryFilter === 'all' || art.category === state.publicCategoryFilter,
+  );
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'editorial-empty-state';
+
+    const title = document.createElement('p');
+    title.className = 'empty-title';
+    title.textContent =
+      state.publishedArticles.length === 0
+        ? 'Belum ada publikasi yang diterbitkan'
+        : `Belum ada tulisan pada kategori ${state.publicCategoryFilter}`;
+
+    const desc = document.createElement('p');
+    desc.className = 'empty-desc';
+    desc.textContent =
+      state.publishedArticles.length === 0
+        ? 'Masuk ke halaman Admin Redaksi untuk mulai menulis dan menerbitkan berita pertama OB-DPR.'
+        : 'Coba pilih kategori lain atau tampilkan semua publikasi.';
+
+    empty.append(title, desc);
+
+    if (state.publishedArticles.length === 0) {
+      const link = document.createElement('a');
+      link.href = '#admin';
+      link.className = 'btn btn-forest';
+      link.textContent = 'Buka Admin Redaksi';
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.hash = '#admin';
+      });
+      empty.appendChild(link);
+    }
+
+    container.appendChild(empty);
+    return;
+  }
+
+  // Tier 1: Lead Story
+  const lead = filtered[0];
+  const leadCard = document.createElement('article');
+  leadCard.className = 'lead-story-card';
+
+  if (lead.coverImageUrl && isValidCoverImageUrl(lead.coverImageUrl)) {
+    const media = document.createElement('div');
+    media.className = 'lead-story-media';
+    const img = document.createElement('img');
+    img.alt = lead.title || 'Berita utama OB-DPR';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    media.appendChild(img);
+    leadCard.appendChild(media);
+    applyResolvedImage(img, lead.coverImageUrl, media);
+  }
+
+  const leadBody = document.createElement('div');
+  leadBody.className = 'lead-story-body';
+  const leadMeta = buildMetaLine(lead);
+  const leadTitle = document.createElement('h3');
+  leadTitle.className = 'lead-story-title';
+  leadTitle.textContent = lead.title || '';
+  const leadExcerpt = document.createElement('p');
+  leadExcerpt.className = 'lead-story-excerpt';
+  leadExcerpt.textContent = lead.excerpt || '';
+  leadBody.append(leadMeta, leadTitle, leadExcerpt, buildStoryActions(lead));
+  leadCard.appendChild(leadBody);
+  container.appendChild(leadCard);
+
+  // Tier 2: Secondary Grid (up to 3 items)
+  const secondary = filtered.slice(1, 4);
+  if (secondary.length > 0) {
+    const grid = document.createElement('div');
+    grid.className = 'articles-secondary-grid';
+
+    secondary.forEach((art) => {
+      const card = document.createElement('article');
+      card.className = 'article-card';
+
+      if (art.coverImageUrl && isValidCoverImageUrl(art.coverImageUrl)) {
+        const media = document.createElement('div');
+        media.className = 'article-card-media';
+        const img = document.createElement('img');
+        img.alt = art.title || 'Ilustrasi publikasi OB-DPR';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        media.appendChild(img);
+        card.appendChild(media);
+        applyResolvedImage(img, art.coverImageUrl, media);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'article-card-body';
+      const title = document.createElement('h3');
+      title.className = 'article-card-title';
+      title.textContent = art.title || '';
+      const excerpt = document.createElement('p');
+      excerpt.className = 'article-card-excerpt';
+      excerpt.textContent = art.excerpt || '';
+      body.append(buildMetaLine(art), title, excerpt, buildStoryActions(art));
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+
+    container.appendChild(grid);
+  }
+
+  // Tier 3: Compact Archive List
+  const archive = filtered.slice(4);
+  if (archive.length > 0) {
+    const archiveWrap = document.createElement('div');
+    const heading = document.createElement('p');
+    heading.className = 'archive-heading';
+    heading.textContent = 'Arsip Publikasi Lainnya';
+    const list = document.createElement('div');
+    list.className = 'articles-archive-list';
+
+    archive.forEach((art, idx) => {
+      const row = document.createElement('div');
+      row.className = 'archive-row';
+
+      const num = document.createElement('span');
+      num.className = 'archive-index';
+      num.textContent = String(idx + 5).padStart(2, '0');
+
+      const titleBtn = document.createElement('button');
+      titleBtn.type = 'button';
+      titleBtn.className = 'archive-title-btn';
+      titleBtn.textContent = art.title || '';
+      titleBtn.addEventListener('click', () => openArticleReader(art));
+
+      row.append(num, titleBtn, buildMetaLine(art));
+      list.appendChild(row);
+    });
+
+    archiveWrap.append(heading, list);
+    container.appendChild(archiveWrap);
+  }
+}
+
+async function refreshPublicArticles() {
+  try {
+    state.publishedArticles = await listPublishedArticles(20);
+  } catch (error) {
+    console.error('Failed to load published articles:', error);
+    state.publishedArticles = [];
+  } finally {
+    state.publicArticlesLoaded = true;
+    renderPublicArticles();
+  }
+}
+
+function initPublicArticleFilters() {
+  const filterBtns = Array.from(document.querySelectorAll('[data-article-filter]'));
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.getAttribute('data-article-filter') || 'all';
+      state.publicCategoryFilter = next;
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      renderPublicArticles();
+    });
+  });
+}
+
+// ============================================================================
+// 6. ADMIN CMS (#admin) — LOGIN, CREATE, READ, UPDATE, DELETE
+// ============================================================================
+
+function setAdminFeedback(targetId, message, type = 'neutral') {
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove('is-success', 'is-error');
+  if (type === 'success') el.classList.add('is-success');
+  if (type === 'error') el.classList.add('is-error');
+}
+
+function renderAdminAuthState() {
+  const loginState = document.getElementById('adminLoginState');
+  const deniedState = document.getElementById('adminDeniedState');
+  const dashboardState = document.getElementById('adminDashboardState');
+  const topbarUser = document.getElementById('adminTopbarUser');
+  const userEmailEl = document.getElementById('adminUserEmail');
+  const deniedEmailEl = document.getElementById('adminDeniedEmail');
+  const avatarEl = document.getElementById('adminAvatar');
+
+  if (!state.currentUser) {
+    if (loginState) loginState.hidden = false;
+    if (deniedState) deniedState.hidden = true;
+    if (dashboardState) dashboardState.hidden = true;
+    if (topbarUser) topbarUser.hidden = true;
+    return;
+  }
+
+  if (topbarUser) topbarUser.hidden = false;
+  if (userEmailEl) userEmailEl.textContent = state.currentUser.email || '';
+  if (avatarEl instanceof HTMLImageElement && state.currentUser.photoURL) {
+    avatarEl.src = state.currentUser.photoURL;
+  }
+
+  if (state.isAdmin) {
+    if (loginState) loginState.hidden = true;
+    if (deniedState) deniedState.hidden = true;
+    if (dashboardState) dashboardState.hidden = false;
+  } else {
+    if (loginState) loginState.hidden = true;
+    if (deniedState) deniedState.hidden = false;
+    if (dashboardState) dashboardState.hidden = true;
+    if (deniedEmailEl) deniedEmailEl.textContent = state.currentUser.email || '-';
   }
 }
 
 // ============================================================================
-// 4. GALLERY LIGHTBOX (VANILLA JS)
+// MEDIA RESOLUTION & CLIENT-SIDE COMPRESSION HELPERS
+// ============================================================================
+
+/**
+ * Safely assigns an <img> src from either a direct URL/path or a "media:<id>" Firestore ref.
+ * Uses a request token so stale async resolutions never overwrite newer images.
+ * @param {HTMLImageElement} imgEl
+ * @param {string} coverRef
+ * @param {HTMLElement | null} [wrapperEl=null]
+ */
+function applyResolvedImage(imgEl, coverRef, wrapperEl = null) {
+  const token = `${Date.now()}_${Math.random()}`;
+  imgEl.dataset.mediaToken = token;
+
+  if (!coverRef || !isValidCoverImageUrl(coverRef)) {
+    imgEl.removeAttribute('src');
+    if (wrapperEl) wrapperEl.hidden = true;
+    return;
+  }
+
+  if (!extractMediaId(coverRef)) {
+    imgEl.src = coverRef;
+    if (wrapperEl) wrapperEl.hidden = false;
+    return;
+  }
+
+  if (wrapperEl) wrapperEl.hidden = false;
+  resolveMediaUrl(coverRef).then((resolved) => {
+    if (imgEl.dataset.mediaToken !== token) return;
+    if (resolved) {
+      imgEl.src = resolved;
+      if (wrapperEl) wrapperEl.hidden = false;
+    } else {
+      imgEl.removeAttribute('src');
+      if (wrapperEl) wrapperEl.hidden = true;
+    }
+  });
+}
+
+function estimateDataUrlBytes(dataUrl) {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) return dataUrl.length;
+  const base64 = dataUrl.slice(commaIdx + 1);
+  return Math.floor((base64.length * 3) / 4);
+}
+
+/**
+ * Compresses an uploaded JPG/PNG/WebP photo in-browser using Canvas so non-technical
+ * admins can pick straight from phone camera roll without worrying about file size.
+ * @param {File} file
+ */
+async function compressImageFile(file) {
+  if (!isAllowedUploadMime(file.type)) {
+    throw new Error('Pilih file foto berformat JPG, PNG, atau WebP.');
+  }
+  if (file.size > ARTICLE_MEDIA_LIMITS.maxFileSizeInputBytes) {
+    throw new Error('Ukuran file terlalu besar (maksimal 15 MB).');
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('File gambar tidak bisa dibaca. Coba foto lain.'));
+      el.src = objectUrl;
+    });
+
+    const natW = img.naturalWidth || img.width;
+    const natH = img.naturalHeight || img.height;
+    if (!natW || !natH) {
+      throw new Error('Dimensi gambar tidak valid.');
+    }
+
+    const attempts = [
+      { maxEdge: 1080, quality: 0.78 },
+      { maxEdge: 960, quality: 0.7 },
+      { maxEdge: 800, quality: 0.62 },
+      { maxEdge: 680, quality: 0.56 },
+    ];
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Browser tidak mendukung pemrosesan gambar.');
+
+    let chosen = null;
+    for (const step of attempts) {
+      const dims = computeCompressedDimensions(natW, natH, step.maxEdge);
+      canvas.width = dims.width;
+      canvas.height = dims.height;
+      // Paint clean white background so transparent PNGs render crisply as JPEG
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, dims.width, dims.height);
+      ctx.drawImage(img, 0, 0, dims.width, dims.height);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', step.quality);
+      const sizeBytes = estimateDataUrlBytes(dataUrl);
+      chosen = {
+        dataUrl,
+        mimeType: 'image/jpeg',
+        width: dims.width,
+        height: dims.height,
+        sizeBytes,
+        fileName: sanitizeMediaFileName(file.name, 'image/jpeg'),
+      };
+      if (
+        sizeBytes <= ARTICLE_MEDIA_LIMITS.targetMaxBytes &&
+        dataUrl.length <= ARTICLE_MEDIA_LIMITS.maxDataUrlLen
+      ) {
+        break;
+      }
+    }
+
+    if (
+      !chosen ||
+      chosen.sizeBytes > ARTICLE_MEDIA_LIMITS.maxBytes ||
+      chosen.dataUrl.length > ARTICLE_MEDIA_LIMITS.maxDataUrlLen
+    ) {
+      throw new Error('Foto masih terlalu berat setelah dirapikan. Coba foto dengan resolusi lebih kecil.');
+    }
+
+    return chosen;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function setPhotoStatus(message, type = 'neutral') {
+  const el = document.getElementById('articlePhotoStatus');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove('is-success', 'is-error');
+  if (type === 'success') el.classList.add('is-success');
+  if (type === 'error') el.classList.add('is-error');
+}
+
+function syncPresetThumbSelection(activeUrl) {
+  document.querySelectorAll('.preset-thumb-btn').forEach((btn) => {
+    const url = btn.getAttribute('data-preset-url') || '';
+    const isActive = !state.pendingUploadedMedia && url === activeUrl;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+}
+
+function updateCoverPreview() {
+  const urlInput = document.getElementById('articleCoverUrl');
+  const dropzone = document.getElementById('photoDropzone');
+  const wrap = document.getElementById('coverPreviewWrap');
+  const img = document.getElementById('articleCoverPreview');
+  const meta = document.getElementById('coverPreviewMeta');
+  if (!(urlInput instanceof HTMLInputElement) || !wrap || !(img instanceof HTMLImageElement)) return;
+
+  if (state.pendingUploadedMedia) {
+    img.dataset.mediaToken = 'pending-local';
+    img.src = state.pendingUploadedMedia.dataUrl;
+    wrap.hidden = false;
+    if (dropzone) dropzone.hidden = true;
+    if (meta) {
+      const sizeLabel = formatFileSizeLabel(state.pendingUploadedMedia.sizeBytes);
+      meta.textContent = `Siap disimpan · ${state.pendingUploadedMedia.fileName} (${sizeLabel})`;
+    }
+    syncPresetThumbSelection('');
+    return;
+  }
+
+  const val = urlInput.value.trim();
+  if (val && isValidCoverImageUrl(val)) {
+    applyResolvedImage(img, val, wrap);
+    if (dropzone) dropzone.hidden = true;
+    if (meta) {
+      const matched = COVER_IMAGE_PRESETS.find((p) => p.url === val);
+      if (matched) {
+        meta.textContent = `Foto bawaan: ${matched.label}`;
+      } else if (extractMediaId(val)) {
+        meta.textContent = 'Foto publikasi tersimpan';
+      } else {
+        meta.textContent = 'Foto publikasi aktif';
+      }
+    }
+    syncPresetThumbSelection(val);
+  } else {
+    img.removeAttribute('src');
+    wrap.hidden = true;
+    if (dropzone) dropzone.hidden = false;
+    syncPresetThumbSelection('');
+  }
+}
+
+function clearArticleFormErrors() {
+  const map = {
+    articleTitle: 'errorArticleTitle',
+    articleCategory: 'errorArticleCategory',
+    articleSlug: 'errorArticleSlug',
+    articleCoverUrl: 'errorArticleCoverUrl',
+    articleExcerpt: 'errorArticleExcerpt',
+    articleContent: 'errorArticleContent',
+  };
+  Object.entries(map).forEach(([inputId, errId]) => {
+    const inp = document.getElementById(inputId);
+    const err = document.getElementById(errId);
+    if (inp) inp.setAttribute('aria-invalid', 'false');
+    if (err) err.textContent = '';
+  });
+}
+
+function updateEditorLiveCounters() {
+  const excerptInput = document.getElementById('articleExcerpt');
+  const excerptCounter = document.getElementById('excerptCounter');
+  const contentInput = document.getElementById('articleContent');
+  const readTimePreview = document.getElementById('readingTimePreview');
+
+  if (excerptInput instanceof HTMLTextAreaElement && excerptCounter) {
+    excerptCounter.textContent = `${excerptInput.value.length} / 400`;
+  }
+  if (contentInput instanceof HTMLTextAreaElement && readTimePreview) {
+    readTimePreview.textContent = `Estimasi baca: ${estimateReadingTime(contentInput.value)} mnt`;
+  }
+}
+
+function openArticleEditor(article = null) {
+  const panel = document.getElementById('articleEditorPanel');
+  const heading = document.getElementById('editor-heading');
+  const editIdInput = document.getElementById('articleEditId');
+  const titleInput = document.getElementById('articleTitle');
+  const categorySelect = document.getElementById('articleCategory');
+  const slugInput = document.getElementById('articleSlug');
+  const statusSelect = document.getElementById('articleStatus');
+  const coverUrlInput = document.getElementById('articleCoverUrl');
+  const photoInput = document.getElementById('articlePhotoInput');
+  const excerptInput = document.getElementById('articleExcerpt');
+  const contentInput = document.getElementById('articleContent');
+  const featuredInput = document.getElementById('articleFeatured');
+  const saveBtn = document.getElementById('saveArticleBtn');
+
+  if (!panel) return;
+  clearArticleFormErrors();
+  setPhotoStatus('');
+  state.pendingUploadedMedia = null;
+  if (photoInput instanceof HTMLInputElement) photoInput.value = '';
+  state.slugManuallyEdited = Boolean(article);
+
+  if (article) {
+    state.editingOriginalCoverUrl = article.coverImageUrl || '';
+    if (heading) heading.textContent = 'Perbarui Berita';
+    if (saveBtn) saveBtn.textContent = 'Simpan Perubahan';
+    if (editIdInput instanceof HTMLInputElement) editIdInput.value = article.id || '';
+    if (titleInput instanceof HTMLInputElement) titleInput.value = article.title || '';
+    if (categorySelect instanceof HTMLSelectElement) categorySelect.value = article.category || 'Berita';
+    if (slugInput instanceof HTMLInputElement) slugInput.value = article.slug || '';
+    if (statusSelect instanceof HTMLSelectElement) statusSelect.value = article.status || 'draft';
+    if (coverUrlInput instanceof HTMLInputElement) coverUrlInput.value = article.coverImageUrl || '';
+    if (excerptInput instanceof HTMLTextAreaElement) excerptInput.value = article.excerpt || '';
+    if (contentInput instanceof HTMLTextAreaElement) contentInput.value = article.content || '';
+    if (featuredInput instanceof HTMLInputElement) featuredInput.checked = Boolean(article.featured);
+  } else {
+    state.editingOriginalCoverUrl = '';
+    if (heading) heading.textContent = 'Tulis Berita Baru';
+    if (saveBtn) saveBtn.textContent = 'Simpan Publikasi';
+    if (editIdInput instanceof HTMLInputElement) editIdInput.value = '';
+    if (titleInput instanceof HTMLInputElement) titleInput.value = '';
+    if (categorySelect instanceof HTMLSelectElement) categorySelect.value = 'Berita';
+    if (slugInput instanceof HTMLInputElement) slugInput.value = '';
+    if (statusSelect instanceof HTMLSelectElement) statusSelect.value = 'published';
+    if (coverUrlInput instanceof HTMLInputElement) coverUrlInput.value = '';
+    if (excerptInput instanceof HTMLTextAreaElement) excerptInput.value = '';
+    if (contentInput instanceof HTMLTextAreaElement) contentInput.value = '';
+    if (featuredInput instanceof HTMLInputElement) featuredInput.checked = false;
+  }
+
+  updateCoverPreview();
+  updateEditorLiveCounters();
+  panel.hidden = false;
+  titleInput?.focus();
+}
+
+function closeArticleEditor() {
+  const panel = document.getElementById('articleEditorPanel');
+  const photoInput = document.getElementById('articlePhotoInput');
+  if (panel) panel.hidden = true;
+  state.pendingUploadedMedia = null;
+  state.editingOriginalCoverUrl = '';
+  if (photoInput instanceof HTMLInputElement) photoInput.value = '';
+  setPhotoStatus('');
+}
+
+function openDeleteConfirmModal(article) {
+  const modal = document.getElementById('deleteConfirmModal');
+  const textEl = document.getElementById('deleteConfirmText');
+  const confirmBtn = document.getElementById('confirmDeleteBtn');
+  if (!modal || !article) return;
+  state.pendingDeleteArticle = article;
+  if (textEl) {
+    textEl.textContent = `Publikasi "${article.title}" akan dihapus permanen dari situs dan basis data Firestore.`;
+  }
+  modal.hidden = false;
+  confirmBtn?.focus();
+}
+
+function closeDeleteConfirmModal() {
+  const modal = document.getElementById('deleteConfirmModal');
+  if (modal) modal.hidden = true;
+  state.pendingDeleteArticle = null;
+}
+
+function renderAdminArticlesList() {
+  const listEl = document.getElementById('adminArticlesList');
+  const totalEl = document.getElementById('statTotalArticles');
+  const pubEl = document.getElementById('statPublishedArticles');
+  const draftEl = document.getElementById('statDraftArticles');
+  const seedBtn = document.getElementById('seedArticlesBtn');
+
+  const totalCount = state.adminArticles.length;
+  const pubCount = state.adminArticles.filter((a) => a.status === 'published').length;
+  const draftCount = totalCount - pubCount;
+
+  if (totalEl) totalEl.textContent = String(totalCount);
+  if (pubEl) pubEl.textContent = String(pubCount);
+  if (draftEl) draftEl.textContent = String(draftCount);
+  if (seedBtn) seedBtn.hidden = totalCount > 0;
+
+  if (!listEl) return;
+  listEl.innerHTML = '';
+
+  const q = state.adminSearchQuery.trim().toLowerCase();
+  const filtered = state.adminArticles.filter((art) => {
+    const statusOk = state.adminStatusFilter === 'all' || art.status === state.adminStatusFilter;
+    const queryOk =
+      !q ||
+      (art.title || '').toLowerCase().includes(q) ||
+      (art.category || '').toLowerCase().includes(q);
+    return statusOk && queryOk;
+  });
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'admin-empty-row';
+    empty.textContent =
+      totalCount === 0
+        ? 'Belum ada berita tersimpan. Klik "+ Tulis Berita Baru" atau "Muat 3 Contoh Publikasi" untuk memulai.'
+        : 'Tidak ada berita yang cocok dengan filter pencarian.';
+    listEl.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((art) => {
+    const row = document.createElement('article');
+    row.className = 'admin-article-row';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'admin-row-thumb';
+    if (art.coverImageUrl && isValidCoverImageUrl(art.coverImageUrl)) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      thumb.appendChild(img);
+      applyResolvedImage(img, art.coverImageUrl);
+    } else {
+      const emptyThumb = document.createElement('div');
+      emptyThumb.className = 'admin-row-thumb-empty';
+      emptyThumb.textContent = 'Tanpa foto';
+      thumb.appendChild(emptyThumb);
+    }
+
+    const main = document.createElement('div');
+    main.className = 'admin-row-main';
+    const title = document.createElement('h3');
+    title.className = 'admin-row-title';
+    title.textContent = art.title || '';
+
+    const meta = document.createElement('p');
+    meta.className = 'meta-line';
+
+    const statusSpan = document.createElement('span');
+    statusSpan.className = art.status === 'published' ? 'status-published' : 'status-draft';
+    statusSpan.textContent = art.status === 'published' ? 'Terbit' : 'Draf';
+
+    const sep1 = document.createElement('span');
+    sep1.textContent = '·';
+    const catSpan = document.createElement('span');
+    catSpan.textContent = art.category || 'Berita';
+    const sep2 = document.createElement('span');
+    sep2.textContent = '·';
+    const dateSpan = document.createElement('span');
+    dateSpan.textContent = formatIndonesianDate(art.updatedAt || art.createdAt);
+
+    meta.append(statusSpan, sep1, catSpan, sep2, dateSpan);
+    if (art.featured) {
+      const sep3 = document.createElement('span');
+      sep3.textContent = '·';
+      const featSpan = document.createElement('span');
+      featSpan.textContent = 'Utama';
+      meta.append(sep3, featSpan);
+    }
+
+    main.append(title, meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'admin-row-actions';
+
+    const readBtn = document.createElement('button');
+    readBtn.type = 'button';
+    readBtn.className = 'btn btn-outline btn-sm';
+    readBtn.textContent = 'Baca';
+    readBtn.addEventListener('click', () => openArticleReader(art));
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn btn-outline btn-sm';
+    editBtn.textContent = 'Edit';
+    editBtn.addEventListener('click', () => openArticleEditor(art));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-danger btn-sm';
+    delBtn.textContent = 'Hapus';
+    delBtn.addEventListener('click', () => openDeleteConfirmModal(art));
+
+    actions.append(readBtn, editBtn, delBtn);
+    row.append(thumb, main, actions);
+    listEl.appendChild(row);
+  });
+}
+
+async function refreshAdminArticles() {
+  if (!state.isAdmin) return;
+  try {
+    state.adminArticles = await listAllArticlesForAdmin(50);
+    renderAdminArticlesList();
+  } catch (error) {
+    console.error('Admin list failed:', error);
+    setAdminFeedback('adminDashFeedback', 'Gagal memuat daftar berita dari Firestore.', 'error');
+  }
+}
+
+function initAdminCms() {
+  const signInBtn = document.getElementById('adminSignInBtn');
+  const signOutBtn = document.getElementById('adminSignOutBtn');
+  const switchBtn = document.getElementById('adminSwitchAccountBtn');
+  const newBtn = document.getElementById('newArticleBtn');
+  const seedBtn = document.getElementById('seedArticlesBtn');
+  const closeEditorBtn = document.getElementById('closeEditorBtn');
+  const cancelEditorBtn = document.getElementById('cancelEditorBtn');
+  const form = document.getElementById('articleForm');
+  const titleInput = document.getElementById('articleTitle');
+  const slugInput = document.getElementById('articleSlug');
+  const photoInput = document.getElementById('articlePhotoInput');
+  const dropzone = document.getElementById('photoDropzone');
+  const choosePhotoBtn = document.getElementById('choosePhotoBtn');
+  const changePhotoBtn = document.getElementById('changePhotoBtn');
+  const removePhotoBtn = document.getElementById('removePhotoBtn');
+  const presetGrid = document.getElementById('presetThumbsGrid');
+  const coverUrlInput = document.getElementById('articleCoverUrl');
+  const excerptInput = document.getElementById('articleExcerpt');
+  const contentInput = document.getElementById('articleContent');
+  const searchInput = document.getElementById('adminSearchInput');
+  const statusBtns = Array.from(document.querySelectorAll('[data-admin-status]'));
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+  const deleteModal = document.getElementById('deleteConfirmModal');
+
+  async function handlePhotoFile(file) {
+    if (!file) return;
+    setPhotoStatus('Merapikan ukuran foto...');
+    const errEl = document.getElementById('errorArticleCoverUrl');
+    if (errEl) errEl.textContent = '';
+
+    try {
+      const compressed = await compressImageFile(file);
+      state.pendingUploadedMedia = compressed;
+      if (coverUrlInput instanceof HTMLInputElement) coverUrlInput.value = '';
+      updateCoverPreview();
+      setPhotoStatus(
+        `Foto siap disimpan (${formatFileSizeLabel(compressed.sizeBytes)}). Tekan Simpan untuk mengunggah.`,
+        'success',
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Gagal memproses foto. Coba gambar lain.';
+      setPhotoStatus(message, 'error');
+    }
+  }
+
+  function openPhotoPicker() {
+    if (photoInput instanceof HTMLInputElement) {
+      photoInput.value = '';
+      photoInput.click();
+    }
+  }
+
+  choosePhotoBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    openPhotoPicker();
+  });
+  changePhotoBtn?.addEventListener('click', openPhotoPicker);
+  removePhotoBtn?.addEventListener('click', () => {
+    state.pendingUploadedMedia = null;
+    if (coverUrlInput instanceof HTMLInputElement) coverUrlInput.value = '';
+    if (photoInput instanceof HTMLInputElement) photoInput.value = '';
+    setPhotoStatus('Foto dihapus dari publikasi ini.');
+    updateCoverPreview();
+  });
+
+  dropzone?.addEventListener('click', openPhotoPicker);
+  dropzone?.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    dropzone.classList.add('is-dragover');
+  });
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList.remove('is-dragover');
+  });
+  dropzone?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropzone.classList.remove('is-dragover');
+    const file = event.dataTransfer?.files?.[0];
+    if (file) handlePhotoFile(file);
+  });
+
+  photoInput?.addEventListener('change', () => {
+    if (photoInput instanceof HTMLInputElement) {
+      const file = photoInput.files?.[0];
+      if (file) handlePhotoFile(file);
+    }
+  });
+
+  // Build visual thumbnail picker from built-in OB-DPR photos (zero URL text visible)
+  if (presetGrid) {
+    presetGrid.innerHTML = '';
+    COVER_IMAGE_PRESETS.filter((p) => Boolean(p.url)).forEach((preset) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-thumb-btn';
+      btn.setAttribute('data-preset-url', preset.url);
+      btn.setAttribute('title', preset.label);
+      btn.setAttribute('aria-label', `Pilih foto bawaan: ${preset.label}`);
+      btn.setAttribute('aria-pressed', 'false');
+
+      const img = document.createElement('img');
+      img.src = preset.url;
+      img.alt = preset.label;
+      img.loading = 'lazy';
+      btn.appendChild(img);
+
+      btn.addEventListener('click', () => {
+        state.pendingUploadedMedia = null;
+        if (photoInput instanceof HTMLInputElement) photoInput.value = '';
+        if (coverUrlInput instanceof HTMLInputElement) coverUrlInput.value = preset.url;
+        setPhotoStatus(`Memakai foto bawaan: ${preset.label}`);
+        updateCoverPreview();
+      });
+
+      presetGrid.appendChild(btn);
+    });
+  }
+
+  titleInput?.addEventListener('input', () => {
+    if (!state.slugManuallyEdited && slugInput instanceof HTMLInputElement && titleInput instanceof HTMLInputElement) {
+      slugInput.value = slugifyTitle(titleInput.value);
+    }
+  });
+
+  slugInput?.addEventListener('input', () => {
+    state.slugManuallyEdited = true;
+  });
+
+  excerptInput?.addEventListener('input', updateEditorLiveCounters);
+  contentInput?.addEventListener('input', updateEditorLiveCounters);
+
+  async function handleGoogleLogin() {
+    setAdminFeedback('adminAuthFeedback', '');
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      const code = error && typeof error === 'object' ? error.code : '';
+      if (code !== 'auth/popup-closed-by-user') {
+        setAdminFeedback('adminAuthFeedback', 'Gagal masuk dengan Google. Izinkan pop-up browser lalu coba lagi.', 'error');
+      }
+    }
+  }
+
+  signInBtn?.addEventListener('click', handleGoogleLogin);
+  switchBtn?.addEventListener('click', async () => {
+    await logOutUser();
+    await handleGoogleLogin();
+  });
+  signOutBtn?.addEventListener('click', async () => {
+    await logOutUser();
+    setAdminFeedback('adminAuthFeedback', 'Anda telah keluar dari akun.');
+  });
+
+  newBtn?.addEventListener('click', () => openArticleEditor(null));
+  closeEditorBtn?.addEventListener('click', closeArticleEditor);
+  cancelEditorBtn?.addEventListener('click', closeArticleEditor);
+
+  statusBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.adminStatusFilter = btn.getAttribute('data-admin-status') || 'all';
+      statusBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderAdminArticlesList();
+    });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    if (searchInput instanceof HTMLInputElement) {
+      state.adminSearchQuery = searchInput.value;
+      renderAdminArticlesList();
+    }
+  });
+
+  // Explicit user-triggered starter seeding (never auto-runs on mount)
+  seedBtn?.addEventListener('click', async () => {
+    if (!state.isAdmin || !state.currentUser) return;
+    if (seedBtn instanceof HTMLButtonElement) {
+      seedBtn.disabled = true;
+      seedBtn.textContent = 'Memuat...';
+    }
+    try {
+      for (const sample of DEFAULT_SEED_ARTICLES) {
+        const checked = validateArticlePayload(sample);
+        if (checked.valid) {
+          await createArticle(state.currentUser, checked.sanitized);
+        }
+      }
+      await Promise.all([refreshAdminArticles(), refreshPublicArticles()]);
+      setAdminFeedback('adminDashFeedback', '3 contoh publikasi OB-DPR berhasil ditambahkan.', 'success');
+    } catch (error) {
+      console.error('Seed failed:', error);
+      setAdminFeedback('adminDashFeedback', 'Gagal memuat contoh publikasi.', 'error');
+    } finally {
+      if (seedBtn instanceof HTMLButtonElement) {
+        seedBtn.disabled = false;
+        seedBtn.textContent = 'Muat 3 Contoh Publikasi';
+      }
+    }
+  });
+
+  // Save (Create / Update) Article
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!state.isAdmin || !state.currentUser) return;
+
+    clearArticleFormErrors();
+    setAdminFeedback('adminDashFeedback', '');
+
+    const editIdEl = document.getElementById('articleEditId');
+    const editId = editIdEl instanceof HTMLInputElement ? editIdEl.value.trim() : '';
+
+    const raw = {
+      title: document.getElementById('articleTitle') instanceof HTMLInputElement ? document.getElementById('articleTitle').value : '',
+      slug: document.getElementById('articleSlug') instanceof HTMLInputElement ? document.getElementById('articleSlug').value : '',
+      category: document.getElementById('articleCategory') instanceof HTMLSelectElement ? document.getElementById('articleCategory').value : 'Berita',
+      status: document.getElementById('articleStatus') instanceof HTMLSelectElement ? document.getElementById('articleStatus').value : 'draft',
+      coverImageUrl: document.getElementById('articleCoverUrl') instanceof HTMLInputElement ? document.getElementById('articleCoverUrl').value : '',
+      excerpt: document.getElementById('articleExcerpt') instanceof HTMLTextAreaElement ? document.getElementById('articleExcerpt').value : '',
+      content: document.getElementById('articleContent') instanceof HTMLTextAreaElement ? document.getElementById('articleContent').value : '',
+      featured: document.getElementById('articleFeatured') instanceof HTMLInputElement ? document.getElementById('articleFeatured').checked : false,
+    };
+
+    const checked = validateArticlePayload(raw);
+    if (!checked.valid) {
+      const errorPairs = {
+        title: ['articleTitle', 'errorArticleTitle'],
+        slug: ['articleSlug', 'errorArticleSlug'],
+        category: ['articleCategory', 'errorArticleCategory'],
+        coverImageUrl: ['articleCoverUrl', 'errorArticleCoverUrl'],
+        excerpt: ['articleExcerpt', 'errorArticleExcerpt'],
+        content: ['articleContent', 'errorArticleContent'],
+      };
+      let firstInvalid = null;
+      for (const [key, msg] of Object.entries(checked.errors)) {
+        const pair = errorPairs[key];
+        if (!pair) continue;
+        const inp = document.getElementById(pair[0]);
+        const err = document.getElementById(pair[1]);
+        if (inp) {
+          inp.setAttribute('aria-invalid', 'true');
+          if (!firstInvalid) firstInvalid = inp;
+        }
+        if (err) err.textContent = msg;
+      }
+      firstInvalid?.focus();
+      setAdminFeedback('adminDashFeedback', 'Periksa kembali kolom berita yang belum valid.', 'error');
+      return;
+    }
+
+    const saveBtn = document.getElementById('saveArticleBtn');
+    if (saveBtn instanceof HTMLButtonElement) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Menyimpan...';
+    }
+
+    try {
+      let nextCoverUrl = checked.sanitized.coverImageUrl;
+      const previousMediaId = editId ? extractMediaId(state.editingOriginalCoverUrl) : null;
+
+      if (state.pendingUploadedMedia) {
+        setPhotoStatus('Mengunggah foto ke cloud...');
+        nextCoverUrl = await uploadArticleMedia(state.currentUser, state.pendingUploadedMedia);
+      }
+
+      const payloadToSave = {
+        ...checked.sanitized,
+        coverImageUrl: nextCoverUrl,
+      };
+
+      if (editId) {
+        const existing = state.adminArticles.find((a) => a.id === editId);
+        await updateArticle(editId, payloadToSave, existing?.publishedAt || null);
+        setAdminFeedback('adminDashFeedback', 'Berita berhasil diperbarui.', 'success');
+      } else {
+        await createArticle(state.currentUser, payloadToSave);
+        setAdminFeedback('adminDashFeedback', 'Berita baru berhasil disimpan.', 'success');
+      }
+
+      // Non-fatal cleanup of replaced uploaded image
+      const newMediaId = extractMediaId(nextCoverUrl);
+      if (previousMediaId && previousMediaId !== newMediaId) {
+        deleteArticleMedia(previousMediaId).catch((err) => {
+          console.warn('Old media cleanup skipped:', err);
+        });
+      }
+
+      closeArticleEditor();
+      await Promise.all([refreshAdminArticles(), refreshPublicArticles()]);
+    } catch (error) {
+      console.error('Save article failed:', error);
+      setAdminFeedback('adminDashFeedback', 'Gagal menyimpan berita. Pastikan Anda masuk sebagai admin terverifikasi.', 'error');
+    } finally {
+      if (saveBtn instanceof HTMLButtonElement) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = editId ? 'Simpan Perubahan' : 'Simpan Publikasi';
+      }
+    }
+  });
+
+  // Inline Delete Confirmation Modal
+  cancelDeleteBtn?.addEventListener('click', closeDeleteConfirmModal);
+  deleteModal?.addEventListener('click', (event) => {
+    if (event.target === deleteModal) closeDeleteConfirmModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && deleteModal && !deleteModal.hidden) {
+      closeDeleteConfirmModal();
+    }
+  });
+
+  confirmDeleteBtn?.addEventListener('click', async () => {
+    const target = state.pendingDeleteArticle;
+    if (!target || !state.isAdmin) return;
+    if (confirmDeleteBtn instanceof HTMLButtonElement) {
+      confirmDeleteBtn.disabled = true;
+      confirmDeleteBtn.textContent = 'Menghapus...';
+    }
+    try {
+      const oldMediaId = extractMediaId(target.coverImageUrl);
+      await deleteArticle(target.id);
+      if (oldMediaId) {
+        deleteArticleMedia(oldMediaId).catch((err) => {
+          console.warn('Media cleanup on delete skipped:', err);
+        });
+      }
+      closeDeleteConfirmModal();
+      setAdminFeedback('adminDashFeedback', `Publikasi "${target.title}" telah dihapus.`, 'success');
+      await Promise.all([refreshAdminArticles(), refreshPublicArticles()]);
+    } catch (error) {
+      console.error('Delete article failed:', error);
+      closeDeleteConfirmModal();
+      setAdminFeedback('adminDashFeedback', 'Gagal menghapus publikasi.', 'error');
+    } finally {
+      if (confirmDeleteBtn instanceof HTMLButtonElement) {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = 'Ya, Hapus Permanen';
+      }
+    }
+  });
+}
+
+// ============================================================================
+// 7. GALLERY LIGHTBOX
 // ============================================================================
 
 function initGalleryLightbox() {
@@ -466,7 +1558,7 @@ function initGalleryLightbox() {
 }
 
 // ============================================================================
-// 5. STUDIO VISUAL OB-DPR — EDITABLE LAYERED SVG ENGINE (DOMPURIFY + NANO BANANA 3)
+// 8. STUDIO VISUAL OB-DPR — EDITABLE LAYERED SVG ENGINE
 // ============================================================================
 
 function getActiveSvgElement() {
@@ -480,10 +1572,7 @@ function getEditableLayerGroups() {
   const directGroups = Array.from(svg.children).filter(
     (node) => node.tagName.toLowerCase() === 'g',
   );
-  if (directGroups.length > 0) {
-    return directGroups;
-  }
-  return Array.from(svg.querySelectorAll('g'));
+  return directGroups.length > 0 ? directGroups : Array.from(svg.querySelectorAll('g'));
 }
 
 function getLayerDisplayName(groupEl, index) {
@@ -504,10 +1593,6 @@ function setStudioFeedback(message, type = 'neutral') {
   if (type === 'success') el.classList.add('is-success');
 }
 
-/**
- * Sanitizes SVG with DOMPurify before mounting into the live stage.
- * @param {string} rawSvg
- */
 function mountSanitizedSvg(rawSvg) {
   const stage = document.getElementById('svgStage');
   if (!stage) return;
@@ -578,7 +1663,6 @@ function renderLayerInspector() {
         toggleBtn.className = 'layer-mini-btn';
         toggleBtn.textContent = isHidden ? 'Tampil' : 'Sembunyi';
         toggleBtn.setAttribute('aria-pressed', String(!isHidden));
-        toggleBtn.setAttribute('aria-label', `${isHidden ? 'Tampilkan' : 'Sembunyikan'} lapisan ${name}`);
         toggleBtn.addEventListener('click', () => {
           const currentlyHidden =
             group.style.display === 'none' || group.getAttribute('visibility') === 'hidden';
@@ -592,7 +1676,6 @@ function renderLayerInspector() {
         upBtn.className = 'layer-mini-btn';
         upBtn.textContent = '↑';
         upBtn.disabled = index === 0;
-        upBtn.setAttribute('aria-label', `Pindahkan lapisan ${name} ke belakang`);
         upBtn.addEventListener('click', () => {
           if (index > 0 && group.parentNode) {
             group.parentNode.insertBefore(group, groups[index - 1]);
@@ -606,11 +1689,9 @@ function renderLayerInspector() {
         downBtn.className = 'layer-mini-btn';
         downBtn.textContent = '↓';
         downBtn.disabled = index === groups.length - 1;
-        downBtn.setAttribute('aria-label', `Pindahkan lapisan ${name} ke depan`);
         downBtn.addEventListener('click', () => {
           if (index < groups.length - 1 && group.parentNode) {
-            const nextSibling = groups[index + 1].nextSibling;
-            group.parentNode.insertBefore(group, nextSibling);
+            group.parentNode.insertBefore(group, groups[index + 1].nextSibling);
             state.selectedLayerIndex = index + 1;
             renderLayerInspector();
           }
@@ -623,7 +1704,6 @@ function renderLayerInspector() {
     }
   }
 
-  // Active layer label & color picker sync
   const activeGroup = groups[state.selectedLayerIndex] || null;
   if (activeLayerName) {
     activeLayerName.textContent = activeGroup
@@ -639,7 +1719,6 @@ function renderLayerInspector() {
     }
   }
 
-  // Live <text> copy editor for all text nodes in SVG
   if (textNodesList) {
     textNodesList.innerHTML = '';
     const svg = getActiveSvgElement();
@@ -653,12 +1732,10 @@ function renderLayerInspector() {
       textEls.forEach((textEl, idx) => {
         const wrapper = document.createElement('div');
         wrapper.className = 'text-node-field';
-
         const inputId = `svgTextEdit_${idx}`;
         const label = document.createElement('label');
         label.setAttribute('for', inputId);
         label.textContent = `Teks ${idx + 1}`;
-
         const input = document.createElement('input');
         input.type = 'text';
         input.id = inputId;
@@ -667,7 +1744,6 @@ function renderLayerInspector() {
         input.addEventListener('input', () => {
           textEl.textContent = input.value;
         });
-
         wrapper.append(label, input);
         textNodesList.appendChild(wrapper);
       });
@@ -680,8 +1756,7 @@ function applyColorToActiveLayer(hexColor) {
   const activeGroup = groups[state.selectedLayerIndex];
   if (!activeGroup) return;
 
-  const elements = activeGroup.querySelectorAll('path, rect, circle, ellipse, polygon, text');
-  elements.forEach((el) => {
+  activeGroup.querySelectorAll('path, rect, circle, ellipse, polygon, text').forEach((el) => {
     const fill = el.getAttribute('fill');
     const stroke = el.getAttribute('stroke');
     if (fill && fill !== 'none') {
@@ -697,8 +1772,7 @@ function applyColorToActiveLayer(hexColor) {
 function serializeActiveSvg() {
   const svg = getActiveSvgElement();
   if (!svg) return '';
-  const serializer = new XMLSerializer();
-  return serializer.serializeToString(svg);
+  return new XMLSerializer().serializeToString(svg);
 }
 
 function initSvgStudio() {
@@ -729,29 +1803,20 @@ function initSvgStudio() {
   }
 
   templateBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.getAttribute('data-svg-template') || 'emblem';
-      loadTemplate(key);
-    });
+    btn.addEventListener('click', () => loadTemplate(btn.getAttribute('data-svg-template') || 'emblem'));
   });
 
-  resetBtn?.addEventListener('click', () => {
-    loadTemplate(state.activeTemplateKey);
-  });
+  resetBtn?.addEventListener('click', () => loadTemplate(state.activeTemplateKey));
 
   colorPicker?.addEventListener('input', () => {
-    if (colorPicker instanceof HTMLInputElement) {
-      applyColorToActiveLayer(colorPicker.value);
-    }
+    if (colorPicker instanceof HTMLInputElement) applyColorToActiveLayer(colorPicker.value);
   });
 
   swatchBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const hex = btn.getAttribute('data-swatch');
       if (!hex) return;
-      if (colorPicker instanceof HTMLInputElement) {
-        colorPicker.value = hex;
-      }
+      if (colorPicker instanceof HTMLInputElement) colorPicker.value = hex;
       applyColorToActiveLayer(hex);
     });
   });
@@ -776,7 +1841,6 @@ function initSvgStudio() {
     setStudioFeedback(`File "${fileName}" berhasil diekspor.`, 'success');
   });
 
-  // Save editable layered SVG to Firestore
   saveCloudBtn?.addEventListener('click', async () => {
     if (!state.currentUser) {
       setStudioFeedback('Silakan masuk dengan Google terlebih dahulu untuk menyimpan ke Cloud.', 'error');
@@ -784,13 +1848,11 @@ function initSvgStudio() {
     }
 
     const title = projectTitleInput instanceof HTMLInputElement ? projectTitleInput.value : '';
-    const svgMarkup = serializeActiveSvg();
-    const layerCount = getEditableLayerGroups().length;
     const checked = prepareLayerProjectPayload({
       title,
       prompt: state.activePrompt,
-      svgMarkup,
-      layerCount,
+      svgMarkup: serializeActiveSvg(),
+      layerCount: getEditableLayerGroups().length,
       source: state.activeSource,
     });
 
@@ -809,21 +1871,20 @@ function initSvgStudio() {
       setStudioFeedback('Proyek lapisan SVG berhasil disimpan ke Firestore.', 'success');
       await refreshCloudProjects();
     } catch {
-      setStudioFeedback('Gagal menyimpan proyek ke Firestore. Pastikan akun Google terverifikasi.', 'error');
+      setStudioFeedback('Gagal menyimpan proyek ke Firestore.', 'error');
     } finally {
       if (saveCloudBtn instanceof HTMLButtonElement) {
         saveCloudBtn.disabled = false;
-        saveCloudBtn.textContent = 'Simpan ke Cloud';
+        saveCloudBtn.textContent = 'Simpan Cloud';
       }
     }
   });
 
-  // Generate Layered SVG via Nano Banana 3 server route
   aiForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const prompt = aiPromptInput instanceof HTMLInputElement ? aiPromptInput.value.trim() : '';
     if (prompt.length < 3) {
-      setStudioFeedback('Masukkan deskripsi grafis minimal 3 karakter sebelum membuat lapisan AI.', 'error');
+      setStudioFeedback('Masukkan deskripsi grafis minimal 3 karakter.', 'error');
       aiPromptInput?.focus();
       return;
     }
@@ -832,7 +1893,7 @@ function initSvgStudio() {
       aiSubmitBtn.disabled = true;
       aiSubmitBtn.textContent = 'Memproses...';
     }
-    setStudioFeedback('Menghasilkan lapisan SVG melalui Nano Banana 3...');
+    setStudioFeedback('Menghasilkan lapisan SVG...');
 
     try {
       const response = await fetch('/api/generate-layers', {
@@ -842,10 +1903,7 @@ function initSvgStudio() {
       });
       const data = await response.json();
       if (!response.ok || !data?.svg) {
-        setStudioFeedback(
-          data?.error || 'Gagal menghasilkan lapisan SVG dari server.',
-          'error',
-        );
+        setStudioFeedback(data?.error || 'Gagal menghasilkan lapisan SVG.', 'error');
         return;
       }
 
@@ -857,7 +1915,7 @@ function initSvgStudio() {
       mountSanitizedSvg(data.svg);
       setStudioFeedback('Lapisan SVG berhasil dibuat dan siap diedit.', 'success');
     } catch {
-      setStudioFeedback('Koneksi ke layanan generator lapisan SVG gagal. Silakan coba lagi.', 'error');
+      setStudioFeedback('Koneksi ke layanan generator gagal. Silakan coba lagi.', 'error');
     } finally {
       if (aiSubmitBtn instanceof HTMLButtonElement) {
         aiSubmitBtn.disabled = false;
@@ -866,7 +1924,6 @@ function initSvgStudio() {
     }
   });
 
-  // Mount initial built-in OB-DPR template
   loadTemplate('emblem');
 }
 
@@ -875,15 +1932,13 @@ function renderSavedProjects() {
   const countEl = document.getElementById('savedProjectsCount');
   if (!container) return;
 
-  if (countEl) {
-    countEl.textContent = String(state.savedProjects.length);
-  }
-
+  if (countEl) countEl.textContent = String(state.savedProjects.length);
   container.innerHTML = '';
+
   if (!state.currentUser) {
     const p = document.createElement('p');
     p.className = 'empty-hint';
-    p.textContent = 'Masuk dengan Google untuk menyimpan dan memuat proyek lapisan SVG Anda.';
+    p.textContent = 'Masuk dengan Google untuk menyimpan proyek lapisan SVG Anda.';
     container.appendChild(p);
     return;
   }
@@ -902,15 +1957,12 @@ function renderSavedProjects() {
 
     const info = document.createElement('div');
     info.className = 'saved-item-info';
-
     const title = document.createElement('span');
     title.className = 'saved-item-title';
     title.textContent = proj.title || 'Proyek Tanpa Judul';
-
     const meta = document.createElement('span');
     meta.className = 'saved-item-meta';
     meta.textContent = `${proj.layerCount ?? 0} lapisan · ${proj.source === 'ai' ? 'AI' : 'Template'}`;
-
     info.append(title, meta);
 
     const actions = document.createElement('div');
@@ -920,23 +1972,19 @@ function renderSavedProjects() {
     loadBtn.type = 'button';
     loadBtn.className = 'layer-mini-btn';
     loadBtn.textContent = 'Muat';
-    loadBtn.setAttribute('aria-label', `Muat proyek ${proj.title}`);
     loadBtn.addEventListener('click', () => {
       const titleInput = document.getElementById('projectTitleInput');
-      if (titleInput instanceof HTMLInputElement) {
-        titleInput.value = proj.title || '';
-      }
+      if (titleInput instanceof HTMLInputElement) titleInput.value = proj.title || '';
       state.activeSource = proj.source === 'ai' ? 'ai' : 'template';
       state.activePrompt = proj.prompt || '';
       mountSanitizedSvg(proj.svgMarkup || '');
-      setStudioFeedback(`Proyek "${proj.title}" dimuat dari Firestore.`, 'success');
+      setStudioFeedback(`Proyek "${proj.title}" dimuat.`, 'success');
     });
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'layer-mini-btn';
     delBtn.textContent = 'Hapus';
-    delBtn.setAttribute('aria-label', `Hapus proyek ${proj.title}`);
     delBtn.addEventListener('click', async () => {
       try {
         await deleteLayerProject(proj.id);
@@ -968,7 +2016,7 @@ async function refreshCloudProjects() {
 }
 
 // ============================================================================
-// 6. CONTACT FORM & OWNER-SCOPED INQUIRY HISTORY
+// 9. CONTACT FORM & OWNER-SCOPED INQUIRY HISTORY
 // ============================================================================
 
 function initContactForm() {
@@ -1031,9 +2079,7 @@ function initContactForm() {
           pair.input.setAttribute('aria-invalid', 'true');
           if (!firstInvalid) firstInvalid = pair.input;
         }
-        if (pair?.error) {
-          pair.error.textContent = msg;
-        }
+        if (pair?.error) pair.error.textContent = msg;
       }
       firstInvalid?.focus();
       setStatus('Periksa kembali kolom formulir yang masih perlu dilengkapi.', 'error');
@@ -1049,21 +2095,16 @@ function initContactForm() {
       if (state.currentUser) {
         await createUserInquiry(state.currentUser.uid, result.sanitized);
         await refreshUserInquiries();
-        setStatus(
-          'Pesan Anda berhasil dikirim dan tercatat di riwayat akun Firebase Anda.',
-          'success',
-        );
+        setStatus('Pesan Anda berhasil dikirim dan tersimpan di riwayat akun Anda.', 'success');
       } else {
         setStatus(
-          `Terima kasih, ${result.sanitized.senderName}. Pesan Anda telah tervalidasi dan diterima. Masuk dengan Google untuk mengarsipkan riwayat pesan secara cloud.`,
+          `Terima kasih, ${result.sanitized.senderName}. Pesan Anda telah tervalidasi. Masuk dengan Google untuk menyimpan riwayat pesan secara cloud.`,
           'success',
         );
       }
-      if (form instanceof HTMLFormElement) {
-        form.reset();
-      }
+      if (form instanceof HTMLFormElement) form.reset();
     } catch {
-      setStatus('Gagal menyimpan pesan ke server. Silakan coba beberapa saat lagi.', 'error');
+      setStatus('Gagal menyimpan pesan. Silakan coba beberapa saat lagi.', 'error');
     } finally {
       if (submitBtn instanceof HTMLButtonElement) {
         submitBtn.disabled = false;
@@ -1078,15 +2119,13 @@ function renderUserInquiries() {
   const countEl = document.getElementById('inquiryCountLabel');
   if (!container) return;
 
-  if (countEl) {
-    countEl.textContent = String(state.userInquiries.length);
-  }
-
+  if (countEl) countEl.textContent = String(state.userInquiries.length);
   container.innerHTML = '';
+
   if (!state.currentUser) {
     const p = document.createElement('p');
     p.className = 'empty-hint';
-    p.textContent = 'Masuk dengan Google agar pesan yang Anda kirim tersimpan otomatis di akun Anda.';
+    p.textContent = 'Masuk dengan Google agar pesan yang Anda kirim tersimpan otomatis.';
     container.appendChild(p);
     return;
   }
@@ -1105,15 +2144,12 @@ function renderUserInquiries() {
 
     const info = document.createElement('div');
     info.className = 'saved-item-info';
-
     const title = document.createElement('span');
     title.className = 'saved-item-title';
     title.textContent = inq.subject || 'Pesan';
-
     const meta = document.createElement('span');
     meta.className = 'saved-item-meta';
     meta.textContent = `Status: ${inq.status === 'archived' ? 'Diarsipkan' : 'Terkirim'}`;
-
     info.append(title, meta);
 
     const actions = document.createElement('div');
@@ -1124,7 +2160,6 @@ function renderUserInquiries() {
       archiveBtn.type = 'button';
       archiveBtn.className = 'layer-mini-btn';
       archiveBtn.textContent = 'Arsipkan';
-      archiveBtn.setAttribute('aria-label', `Arsipkan pesan ${inq.subject}`);
       archiveBtn.addEventListener('click', async () => {
         try {
           await archiveUserInquiry(inq.id);
@@ -1140,7 +2175,6 @@ function renderUserInquiries() {
     delBtn.type = 'button';
     delBtn.className = 'layer-mini-btn';
     delBtn.textContent = 'Hapus';
-    delBtn.setAttribute('aria-label', `Hapus pesan ${inq.subject}`);
     delBtn.addEventListener('click', async () => {
       try {
         await deleteUserInquiry(inq.id);
@@ -1171,7 +2205,7 @@ async function refreshUserInquiries() {
 }
 
 // ============================================================================
-// 7. FIREBASE AUTHENTICATION LIFECYCLE
+// 10. FIREBASE AUTHENTICATION & WHATSAPP LIVE
 // ============================================================================
 
 function initFirebaseAuth() {
@@ -1204,8 +2238,12 @@ function initFirebaseAuth() {
 
   subscribeAuthState(async (user) => {
     state.currentUser = user;
+    state.isAdmin = Boolean(user && isAdminEmail(user.email, user.emailVerified));
+
     if (signedOutBox) signedOutBox.hidden = Boolean(user);
     if (signedInBox) signedInBox.hidden = !user;
+
+    renderAdminAuthState();
 
     if (user) {
       if (nameEl) nameEl.textContent = user.displayName || 'Anggota OB-DPR';
@@ -1213,7 +2251,6 @@ function initFirebaseAuth() {
         avatarEl.src = user.photoURL;
       }
 
-      // Pre-fill contact name & email for convenience without forcing values
       const emailInput = document.getElementById('contactEmail');
       const nameInput = document.getElementById('contactName');
       if (emailInput instanceof HTMLInputElement && !emailInput.value && user.email) {
@@ -1228,30 +2265,32 @@ function initFirebaseAuth() {
         if (profile && Array.isArray(profile.bookmarkedPrograms)) {
           state.bookmarks = profile.bookmarkedPrograms;
           persistLocalBookmarks(state.bookmarks);
-          renderBookmarkButtons();
+          renderBookmarkCounters();
+          renderPublicArticles();
         }
       } catch (error) {
         console.error('Failed to sync profile:', error);
       }
 
-      await Promise.all([refreshCloudProjects(), refreshUserInquiries()]);
+      const tasks = [refreshCloudProjects(), refreshUserInquiries()];
+      if (state.isAdmin) {
+        tasks.push(refreshAdminArticles());
+      }
+      await Promise.all(tasks);
     } else {
       state.savedProjects = [];
       state.userInquiries = [];
+      state.adminArticles = [];
       renderSavedProjects();
       renderUserInquiries();
+      renderAdminArticlesList();
     }
   });
 }
 
-// ============================================================================
-// WHATSAPP LIVE LINKS (DIRECT CLICK-TO-CHAT)
-// ============================================================================
-
 function initWhatsAppLive() {
   const url = buildWhatsAppUrl(WHATSAPP_CONFIG.phoneNumber, WHATSAPP_CONFIG.defaultMessage);
-  const links = document.querySelectorAll('[data-whatsapp-link]');
-  links.forEach((link) => {
+  document.querySelectorAll('[data-whatsapp-link]').forEach((link) => {
     if (link instanceof HTMLAnchorElement) {
       link.href = url;
       link.target = '_blank';
@@ -1271,11 +2310,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initNavigation();
+  initRouteNavigation();
   initScrollReveal();
-  initModalsAndPrograms();
+  initArticleReaderModal();
+  initPublicArticleFilters();
+  initAdminCms();
   initGalleryLightbox();
   initSvgStudio();
   initContactForm();
   initWhatsAppLive();
   initFirebaseAuth();
+  refreshPublicArticles();
 });

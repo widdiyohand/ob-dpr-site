@@ -111,3 +111,94 @@ test('buildWhatsAppUrl normalizes Indonesian numbers and encodes optional messag
     `https://wa.me/${WHATSAPP_CONFIG.phoneNumber}?text=Tanya%20layanan`
   );
 });
+
+import {
+  DEFAULT_SEED_ARTICLES,
+  MEDIA_REF_PREFIX,
+  computeCompressedDimensions,
+  estimateReadingTime,
+  extractMediaId,
+  formatFileSizeLabel,
+  isAdminEmail,
+  isAllowedUploadMime,
+  isValidCoverImageUrl,
+  sanitizeMediaFileName,
+  slugifyTitle,
+  splitParagraphs,
+  validateArticlePayload,
+} from './coreLogic.js';
+
+test('isAdminEmail only allows verified allowlisted admin email', () => {
+  assert.equal(isAdminEmail('widdiyohand91@gmail.com', true), true);
+  assert.equal(isAdminEmail('WIDDIYOHAND91@GMAIL.COM', true), true);
+  assert.equal(isAdminEmail('widdiyohand91@gmail.com', false), false);
+  assert.equal(isAdminEmail('infokomjakartaselatan@gmail.com', true), true);
+  assert.equal(isAdminEmail('INFOKOMJAKARTASELATAN@GMAIL.COM', true), true);
+  assert.equal(isAdminEmail('infokomjakartaselatan@gmail.com', false), false);
+  assert.equal(isAdminEmail('reader@example.com', true), false);
+  assert.equal(isAdminEmail(null, true), false);
+});
+
+test('slugifyTitle, estimateReadingTime, isValidCoverImageUrl, and splitParagraphs work cleanly', () => {
+  assert.equal(slugifyTitle('Berita Pagi: Dari Pinggiran Rel!'), 'berita-pagi-dari-pinggiran-rel');
+  assert.equal(estimateReadingTime('Satu dua tiga'), 1);
+  assert.equal(estimateReadingTime(Array(420).fill('kata').join(' ')), 3);
+  assert.equal(isValidCoverImageUrl(''), true);
+  assert.equal(isValidCoverImageUrl('/assets/aistudio/pinggiran_rel_d02f55c5.jpg'), true);
+  assert.equal(isValidCoverImageUrl('https://example.com/photo.jpg'), true);
+  assert.equal(isValidCoverImageUrl(`${MEDIA_REF_PREFIX}med_1700000000_ab12cd`), true);
+  assert.equal(isValidCoverImageUrl('media:invalid/path'), false);
+  assert.equal(isValidCoverImageUrl('javascript:alert(1)'), false);
+  assert.equal(isValidCoverImageUrl('data:image/png;base64,abc'), false);
+  assert.deepEqual(splitParagraphs('Paragraf satu.\n\nParagraf dua.\n\n\nParagraf tiga.'), [
+    'Paragraf satu.',
+    'Paragraf dua.',
+    'Paragraf tiga.',
+  ]);
+});
+
+test('article media upload helpers validate MIME, dimensions, filenames, and size labels', () => {
+  assert.equal(extractMediaId('media:med_123_abc'), 'med_123_abc');
+  assert.equal(extractMediaId('/assets/photo.jpg'), null);
+  assert.equal(extractMediaId('media:'), null);
+  assert.equal(extractMediaId('media:../secret'), null);
+
+  assert.equal(isAllowedUploadMime('image/jpeg'), true);
+  assert.equal(isAllowedUploadMime('image/png'), true);
+  assert.equal(isAllowedUploadMime('image/webp'), true);
+  assert.equal(isAllowedUploadMime('image/svg+xml'), false);
+  assert.equal(isAllowedUploadMime('application/pdf'), false);
+
+  assert.deepEqual(computeCompressedDimensions(2000, 1000, 1080), { width: 1080, height: 540 });
+  assert.deepEqual(computeCompressedDimensions(800, 600, 1080), { width: 800, height: 600 });
+  assert.deepEqual(computeCompressedDimensions(1000, 2000, 1080), { width: 540, height: 1080 });
+
+  assert.equal(sanitizeMediaFileName('Foto Kegiatan Warga 2026!.PNG', 'image/jpeg'), 'Foto-Kegiatan-Warga-2026.jpg');
+  assert.equal(sanitizeMediaFileName('', 'image/webp'), 'foto-publikasi.webp');
+
+  assert.equal(formatFileSizeLabel(850), '850 B');
+  assert.equal(formatFileSizeLabel(84210), '82 KB');
+  assert.equal(formatFileSizeLabel(1572864), '1.5 MB');
+});
+
+test('validateArticlePayload validates all starter seed articles cleanly', () => {
+  const invalid = validateArticlePayload({
+    title: 'A',
+    category: 'Rahasia',
+    excerpt: 'Pendek',
+    content: 'Terlalu singkat',
+    coverImageUrl: 'javascript:alert(1)',
+  });
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.errors.title);
+  assert.ok(invalid.errors.category);
+  assert.ok(invalid.errors.excerpt);
+  assert.ok(invalid.errors.content);
+  assert.ok(invalid.errors.coverImageUrl);
+
+  for (const sample of DEFAULT_SEED_ARTICLES) {
+    const check = validateArticlePayload(sample);
+    assert.equal(check.valid, true, `Seed article failed validation: ${sample.title} ${JSON.stringify(check.errors)}`);
+  }
+});
+
