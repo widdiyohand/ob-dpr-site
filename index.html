@@ -72,12 +72,85 @@
   <body>
     <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
+    <!-- Fast Non-Blocking Editorial Intro Curtain -->
+    <div class="intro-curtain" id="introCurtain" aria-hidden="true">
+      <div class="intro-curtain-inner">
+        <span class="intro-wordmark">ob-dpr</span>
+        <span class="intro-sub">Obrolan Banser Daerah Pinggiran Rel</span>
+      </div>
+    </div>
+
     <!-- Anti-AI-Slop Editorial Ink Cursor (desktop fine-pointer only) -->
     <div class="editorial-cursor" id="editorialCursor" aria-hidden="true">
       <div class="cursor-ring" id="cursorRing">
         <span class="cursor-label" id="cursorLabel"></span>
       </div>
       <div class="cursor-dot" id="cursorDot"></div>
+    </div>
+
+    <!-- Signature Right-Edge Vertical Menu Rail (||) -->
+    <button
+      type="button"
+      class="edge-menu-trigger"
+      id="edgeMenuTrigger"
+      aria-label="Buka menu layar penuh"
+      aria-expanded="false"
+      aria-controls="curtainMenu"
+    >
+      <span class="edge-bar" aria-hidden="true"></span>
+      <span class="edge-bar" aria-hidden="true"></span>
+    </button>
+
+    <!-- Full-Screen Architectural Curtain Menu -->
+    <div class="curtain-menu" id="curtainMenu" role="dialog" aria-modal="true" aria-label="Menu Navigasi Layar Penuh" hidden>
+      <div class="curtain-menu-top container">
+        <span class="curtain-brand">OB-DPR</span>
+        <button type="button" class="curtain-close-btn" id="curtainCloseBtn" aria-label="Tutup menu layar penuh">
+          Tutup &times;
+        </button>
+      </div>
+      <div class="curtain-menu-body container">
+        <nav class="curtain-nav" aria-label="Menu Utama Layar Penuh">
+          <a href="#home" class="curtain-link"><span class="curtain-idx">01</span> Beranda</a>
+          <a href="#program" class="curtain-link"><span class="curtain-idx">02</span> Berita &amp; Publikasi</a>
+          <a href="#about" class="curtain-link"><span class="curtain-idx">03</span> Tentang Kami</a>
+          <a href="#services" class="curtain-link"><span class="curtain-idx">04</span> Prinsip Redaksi</a>
+          <a href="#gallery" class="curtain-link"><span class="curtain-idx">05</span> Galeri</a>
+          <a href="#studio" class="curtain-link"><span class="curtain-idx">06</span> Studio SVG</a>
+          <a href="#contact" class="curtain-link"><span class="curtain-idx">07</span> Kontak</a>
+          <a href="#admin" class="curtain-link curtain-link-accent" data-open-admin><span class="curtain-idx">08</span> Admin Redaksi</a>
+        </nav>
+        <div class="curtain-meta">
+          <p class="curtain-meta-label">Sekretariat Redaksi</p>
+          <p class="curtain-meta-text">
+            Jl. Kalibata Timur I No.12 1, RT.1/RW.8, Kalibata, Kec. Pancoran, Kota Jakarta Selatan, DKI Jakarta 12740
+          </p>
+          <p class="curtain-meta-label">Kontak Langsung</p>
+          <p class="curtain-meta-text">
+            <a href="mailto:infokomjakartaselatan@gmail.com">infokomjakartaselatan@gmail.com</a><br />
+            <a href="https://wa.me/62881023539243" target="_blank" rel="noopener noreferrer" data-whatsapp-link>+62 881-0235-39243 (WhatsApp Live)</a>
+          </p>
+          <p class="curtain-meta-label">Sosial Media</p>
+          <div class="social-links-row social-links-dark" aria-label="Akun Sosial Media OB-DPR">
+            <a href="https://www.facebook.com/search/top?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka Facebook OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              <span>FB: OB-DPR</span>
+            </a>
+            <a href="https://www.instagram.com/explore/search/keyword/?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka Instagram OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+              <span>IG: OB-DPR</span>
+            </a>
+            <a href="https://www.tiktok.com/search?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka TikTok OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+              <span>TikTok: OB-DPR</span>
+            </a>
+            <a href="https://www.youtube.com/results?search_query=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka YouTube OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+              <span>YT: OB-DPR</span>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- =========================================================
@@ -136,52 +209,114 @@
 
       <main id="main-content">
         <!-- =========================================================
-             HERO — SAIDWELL-INSPIRED DEEP FOREST EDITORIAL BAND
+             HERO — LENCANNA-INSPIRED FULL-BLEED KINETIC SLIDER + MARQUEE
         ========================================================== -->
-        <section class="hero-section" id="home" aria-labelledby="hero-heading">
-          <div class="container hero-centered">
-            <p class="hero-eyebrow">OB-DPR · Blogger &amp; Media Elektronik</p>
-            <h1 id="hero-heading" class="hero-title">
-              Ngobrol Santai, Informasi Tetap
-              <em>Terpercaya &amp; Aktual</em>
-            </h1>
-            <p class="hero-subtitle">
-              OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual.
-            </p>
-            <div class="hero-actions">
-              <a href="#program" class="btn btn-amber btn-lg">
-                Baca Berita Terbaru
-              </a>
-              <a
-                href="https://wa.me/62881023539243?text=Halo%20OB-DPR%2C%20saya%20ingin%20bertanya%20mengenai%20informasi%20dan%20layanan%20OB-DPR."
-                target="_blank"
-                rel="noopener noreferrer"
-                data-whatsapp-link
-                class="btn btn-forest-ghost btn-lg"
-              >
-                Chat WhatsApp Live
-              </a>
+        <section class="hero-section hero-kinetic" id="home" aria-labelledby="hero-heading">
+          <div class="hero-slides" id="heroSlides" aria-hidden="true">
+            <div class="hero-slide is-active" data-hero-slide="0">
+              <img
+                src="/assets/aistudio/pinggiran_rel_d02f55c5.jpg"
+                alt=""
+                class="hero-slide-img hero-image"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <div class="hero-slide" data-hero-slide="1">
+              <img
+                src="/src/assets/images/ob_dpr_program_01_1797768252709.jpg"
+                alt=""
+                class="hero-slide-img"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <div class="hero-slide" data-hero-slide="2">
+              <img
+                src="/src/assets/images/ob_dpr_program_03_1797768252825.jpg"
+                alt=""
+                class="hero-slide-img"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+          </div>
+          <div class="hero-scrim" aria-hidden="true"></div>
+
+          <div class="container hero-kinetic-inner">
+            <div class="hero-kinetic-top">
+              <p class="hero-eyebrow">OB-DPR &middot; Blogger &amp; Media Elektronik</p>
+              <span class="hero-edition-stamp" id="mastheadDate">Edisi Warga &middot; Terpercaya &amp; Aktual</span>
+            </div>
+
+            <div class="hero-kinetic-copy">
+              <h1 id="hero-heading" class="hero-title hero-kinetic-title">
+                <span class="hero-line">Ngobrol Santai,</span>
+                <span class="hero-line">Informasi Tetap</span>
+                <span class="hero-line"><em>Terpercaya &amp; Aktual</em></span>
+              </h1>
+              <p class="hero-subtitle hero-kinetic-sub" id="heroSlideCaption">
+                OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual.
+              </p>
+            </div>
+
+            <div class="hero-kinetic-bottom">
+              <div class="hero-actions hero-kinetic-actions">
+                <a href="#program" class="btn btn-amber btn-lg">
+                  Baca Berita Terbaru
+                </a>
+                <a
+                  href="https://wa.me/62881023539243?text=Halo%20OB-DPR%2C%20saya%20ingin%20bertanya%20mengenai%20informasi%20dan%20layanan%20OB-DPR."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-whatsapp-link
+                  class="btn btn-forest-ghost btn-lg"
+                >
+                  WhatsApp Live
+                </a>
+              </div>
+
+              <div class="hero-slider-controls" aria-label="Kontrol slide sorotan">
+                <span class="hero-slide-counter" id="heroSlideCounter">01 / 03</span>
+                <div class="hero-slide-progress-track" aria-hidden="true">
+                  <div class="hero-slide-progress-bar" id="heroSlideProgressBar"></div>
+                </div>
+                <button type="button" class="hero-slide-btn" id="heroPrevBtn" aria-label="Slide sebelumnya">PREV</button>
+                <button type="button" class="hero-slide-btn" id="heroNextBtn" aria-label="Slide berikutnya">NEXT</button>
+              </div>
             </div>
           </div>
 
-          <div class="container hero-showcase-wrap">
-            <figure class="hero-showcase-card">
-              <div class="hero-showcase-chrome" aria-hidden="true">
-                <span class="chrome-brand">OB-DPR Redaksi</span>
-                <span class="chrome-note" id="mastheadDate">Edisi Warga · Terpercaya &amp; Aktual</span>
-              </div>
-              <div class="hero-media-frame">
-                <img
-                  src="/assets/aistudio/pinggiran_rel_d02f55c5.jpg"
-                  alt="Kereta komuter melintas di jalur rel pinggiran permukiman warga OB-DPR"
-                  class="hero-image"
-                  referrerpolicy="no-referrer"
-                />
-              </div>
-              <figcaption class="hero-caption">
-                Catatan harian, obrolan ringan, dan kabar lingkungan dari pinggiran rel untuk semua kalangan.
-              </figcaption>
-            </figure>
+          <div class="hero-marquee" aria-hidden="true">
+            <div class="hero-marquee-track">
+              <span>OB-DPR</span><i class="marquee-sep">&bull;</i>
+              <span>Ngobrol Santai</span><i class="marquee-sep">&bull;</i>
+              <span>Informasi Terpercaya &amp; Aktual</span><i class="marquee-sep">&bull;</i>
+              <span>Dari Pinggiran Rel Untuk Semua Kalangan</span><i class="marquee-sep">&bull;</i>
+              <span>Kalibata &middot; Jakarta Selatan</span><i class="marquee-sep">&bull;</i>
+              <span>OB-DPR</span><i class="marquee-sep">&bull;</i>
+              <span>Ngobrol Santai</span><i class="marquee-sep">&bull;</i>
+              <span>Informasi Terpercaya &amp; Aktual</span><i class="marquee-sep">&bull;</i>
+              <span>Dari Pinggiran Rel Untuk Semua Kalangan</span><i class="marquee-sep">&bull;</i>
+              <span>Kalibata &middot; Jakarta Selatan</span><i class="marquee-sep">&bull;</i>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             MANIFESTO BAND — LENCANNA-STYLE "WHO WE ARE"
+        ========================================================== -->
+        <section class="manifesto-band" aria-labelledby="manifesto-heading">
+          <div class="container manifesto-inner reveal">
+            <div class="manifesto-copy">
+              <p class="manifesto-eyebrow" id="manifesto-heading">Siapa Kami</p>
+              <p class="manifesto-statement">
+                Di balik keseharian masyarakat pinggiran rel, selalu ada cerita yang bermakna. OB-DPR hadir untuk mendengar, berbagi, dan menyampaikan informasi yang aktual, santai, serta terpercaya.
+              </p>
+            </div>
+            <div class="manifesto-action">
+              <a href="#about" class="manifesto-cta">
+                <span>Baca Cerita Kami</span>
+                <span class="manifesto-cta-icon" aria-hidden="true">&#9655;</span>
+              </a>
+            </div>
           </div>
         </section>
 
@@ -265,16 +400,8 @@
         <section class="section section-white about-section" id="about" aria-labelledby="about-heading">
           <div class="container about-grid">
             <div class="about-media reveal">
-              <figure class="about-image-frame">
-                <img
-                  src="/src/assets/images/ob_dpr_about_visual_1797768251321.jpg"
-                  alt="Suasana diskusi dan kolaborasi redaksi OB-DPR"
-                  class="about-image"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                  width="800"
-                  height="600"
-                />
+              <figure class="about-image-frame is-empty" aria-label="Slot foto Tentang Kami kosong">
+                <span class="empty-photo-label">Slot foto belum diisi</span>
               </figure>
               <p class="about-media-caption">
                 Ruang mendengar, berbagi cerita, dan merawat komunikasi positif di tengah masyarakat.
@@ -333,58 +460,114 @@
         </section>
 
         <!-- =========================================================
-             EDITORIAL PILLARS — DEEP FOREST VERTICAL HAIRLINE BAND
+             EDITORIAL PILLARS — LENCANNA-STYLE ALTERNATING 50/50 SPLIT
+             Oversized numerals (01–04) straddling the center seam
         ========================================================== -->
-        <section
-          class="section section-forest pillars-section"
-          id="services"
-          aria-labelledby="services-heading"
-        >
-          <div class="container">
-            <header class="pillars-header reveal">
-              <p class="section-eyebrow eyebrow-light">Prinsip Redaksi</p>
-              <h2 id="services-heading" class="section-title title-light">
+        <section class="split-showcases" id="services" aria-labelledby="services-heading">
+          <div class="split-intro">
+            <div class="container split-intro-inner reveal">
+              <p class="section-eyebrow">Prinsip Redaksi</p>
+              <h2 id="services-heading" class="section-title">
                 Cara OB-DPR menyampaikan kabar
               </h2>
-              <p class="section-lead lead-light">
-                Berangkat dari kehidupan sehari-hari masyarakat, setiap tulisan disusun agar jernih, relevan, dan tetap nyaman dibaca.
-              </p>
-            </header>
-
-            <div class="pillars-grid">
-              <article class="pillar-item reveal">
-                <span class="pillar-numeral">01</span>
-                <h3 class="pillar-title">Aktual &amp; Terpercaya</h3>
-                <p class="pillar-desc">
-                  Mengutamakan kejelasan sumber dan konteks peristiwa sebelum kabar dibagikan kepada pembaca.
-                </p>
-              </article>
-
-              <article class="pillar-item reveal">
-                <span class="pillar-numeral">02</span>
-                <h3 class="pillar-title">Santai &amp; Komunikatif</h3>
-                <p class="pillar-desc">
-                  Gaya bahasa akrab seperti obrolan warga sehingga informasi mudah dipahami berbagai kalangan.
-                </p>
-              </article>
-
-              <article class="pillar-item reveal">
-                <span class="pillar-numeral">03</span>
-                <h3 class="pillar-title">Dekat dengan Warga</h3>
-                <p class="pillar-desc">
-                  Mengangkat cerita lingkungan sekitar, kehidupan sosial, dan dinamika nyata keseharian masyarakat.
-                </p>
-              </article>
-
-              <article class="pillar-item reveal">
-                <span class="pillar-numeral">04</span>
-                <h3 class="pillar-title">Komunikasi Positif</h3>
-                <p class="pillar-desc">
-                  Membangun kesadaran, memperluas wawasan, serta menjaga ruang diskusi yang sehat dan terbuka.
-                </p>
-              </article>
             </div>
           </div>
+
+          <!-- Split 01: Copy Left (Stone) / Visual Right -->
+          <article class="split-row split-row-stone reveal">
+            <div class="split-copy">
+              <div class="split-copy-inner">
+                <p class="split-kicker">Prinsip Utama</p>
+                <h3 class="split-title">Aktual &amp; Terpercaya</h3>
+                <p class="split-desc">
+                  Mengutamakan kejelasan sumber dan konteks peristiwa sebelum kabar dibagikan kepada pembaca, karena kepercayaan lebih bernilai daripada sekadar kecepatan.
+                </p>
+                <span class="split-tags">Verifikasi &middot; Sumber Jelas &middot; Konteks Utuh</span>
+              </div>
+            </div>
+            <div class="split-media">
+              <img
+                src="/assets/aistudio/pinggiran_rel_d02f55c5.jpg"
+                alt="Kereta komuter melintas di jalur rel pinggiran permukiman warga"
+                class="split-img"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <span class="split-numeral" aria-hidden="true">01</span>
+          </article>
+
+          <!-- Split 02: Visual Left / Copy Right (Obsidian Dark) -->
+          <article class="split-row split-row-reverse split-row-dark split-showcase-dark reveal">
+            <div class="split-media">
+              <img
+                src="/src/assets/images/ob_dpr_program_01_1797768252709.jpg"
+                alt="Forum diskusi dan obrolan bersama masyarakat"
+                class="split-img"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <div class="split-copy">
+              <div class="split-copy-inner">
+                <p class="split-kicker">Gaya Bahasa</p>
+                <h3 class="split-title">Santai &amp; Komunikatif</h3>
+                <p class="split-desc">
+                  Menulis dengan gaya akrab layaknya obrolan warga di pinggiran rel sehingga setiap informasi mudah dipahami oleh semua kalangan.
+                </p>
+                <span class="split-tags">Akrab &middot; Ringan Dibaca &middot; Lintas Usia</span>
+              </div>
+            </div>
+            <span class="split-numeral" aria-hidden="true">02</span>
+          </article>
+
+          <!-- Split 03: Copy Left (Deep Forest) / Visual Right -->
+          <article class="split-row split-row-forest split-showcase-dark reveal">
+            <div class="split-copy">
+              <div class="split-copy-inner">
+                <p class="split-kicker">Fokus Liputan</p>
+                <h3 class="split-title">Dekat dengan Warga</h3>
+                <p class="split-desc">
+                  Mengangkat cerita lingkungan sekitar, kehidupan sosial, isu kemasyarakatan, hingga kabar menarik yang relevan dengan keseharian.
+                </p>
+                <span class="split-tags">Kehidupan Sosial &middot; Lingkungan &middot; Komunitas</span>
+              </div>
+            </div>
+            <div class="split-media">
+              <img
+                src="/src/assets/images/ob_dpr_program_02_1797768254010.jpg"
+                alt="Sesi catatan dan perumusan informasi"
+                class="split-img"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <span class="split-numeral" aria-hidden="true">03</span>
+          </article>
+
+          <!-- Split 04: Visual Left / Copy Right (Warm Parchment) -->
+          <article class="split-row split-row-reverse split-row-parchment reveal">
+            <div class="split-media">
+              <img
+                src="/src/assets/images/ob_dpr_program_03_1797768252825.jpg"
+                alt="Suasana ruang terbuka dan lingkungan hijau"
+                class="split-img"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+            <div class="split-copy">
+              <div class="split-copy-inner">
+                <p class="split-kicker">Dampak Sosial</p>
+                <h3 class="split-title">Komunikasi Positif</h3>
+                <p class="split-desc">
+                  Membangun kesadaran, memperluas wawasan, serta merawat ruang komunikasi publik yang sehat, saling mendengar, dan terbuka.
+                </p>
+                <span class="split-tags">Edukasi &middot; Wawasan &middot; Saling Mendengar</span>
+              </div>
+            </div>
+            <span class="split-numeral" aria-hidden="true">04</span>
+          </article>
         </section>
 
         <!-- =========================================================
@@ -421,28 +604,17 @@
                 </span>
               </button>
 
-              <button
-                type="button"
-                class="gallery-item reveal"
-                data-gallery-index="1"
-                aria-label="Buka pratinjau Ruang Diskusi OB-DPR"
+              <div
+                class="gallery-slot-empty reveal"
+                aria-label="Slot dokumentasi kosong"
               >
-                <img
-                  src="/src/assets/images/ob_dpr_about_visual_1797768251321.jpg"
-                  alt="Ruang diskusi dan kolaborasi OB-DPR"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                />
-                <span class="gallery-overlay">
-                  <span class="gallery-caption-title">Ruang Kolaborasi</span>
-                  <span class="gallery-caption-sub">Pertemuan ide dan penyusunan liputan</span>
-                </span>
-              </button>
+                <span class="empty-photo-label">Slot foto belum diisi</span>
+              </div>
 
               <button
                 type="button"
                 class="gallery-item reveal"
-                data-gallery-index="2"
+                data-gallery-index="1"
                 aria-label="Buka pratinjau Forum Obrolan Warga"
               >
                 <img
@@ -460,7 +632,7 @@
               <button
                 type="button"
                 class="gallery-item reveal"
-                data-gallery-index="3"
+                data-gallery-index="2"
                 aria-label="Buka pratinjau Catatan & Riset"
               >
                 <img
@@ -478,7 +650,7 @@
               <button
                 type="button"
                 class="gallery-item reveal"
-                data-gallery-index="4"
+                data-gallery-index="3"
                 aria-label="Buka pratinjau Ruang Terbuka"
               >
                 <img
@@ -496,7 +668,7 @@
               <button
                 type="button"
                 class="gallery-item reveal"
-                data-gallery-index="5"
+                data-gallery-index="4"
                 aria-label="Buka pratinjau Galeri Redaksi"
               >
                 <img
@@ -718,6 +890,29 @@
                   <dt>Alamat</dt>
                   <dd>Jl. Kalibata Timur I No.12 1, RT.1/RW.8, Kalibata, Kec. Pancoran, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12740</dd>
                 </div>
+                <div class="contact-detail-item">
+                  <dt>Sosial Media</dt>
+                  <dd>
+                    <div class="social-links-row" aria-label="Akun Sosial Media OB-DPR">
+                      <a href="https://www.facebook.com/search/top?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka Facebook OB-DPR di tab baru">
+                        <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                        <span>FB: OB-DPR</span>
+                      </a>
+                      <a href="https://www.instagram.com/explore/search/keyword/?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka Instagram OB-DPR di tab baru">
+                        <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                        <span>IG: OB-DPR</span>
+                      </a>
+                      <a href="https://www.tiktok.com/search?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka TikTok OB-DPR di tab baru">
+                        <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                        <span>TikTok: OB-DPR</span>
+                      </a>
+                      <a href="https://www.youtube.com/results?search_query=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka YouTube OB-DPR di tab baru">
+                        <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+                        <span>YT: OB-DPR</span>
+                      </a>
+                    </div>
+                  </dd>
+                </div>
               </dl>
 
               <div class="inquiry-history-box" id="inquiryHistoryBox">
@@ -868,6 +1063,24 @@
             <p class="footer-tagline">
               &copy; <span id="currentYear">2026</span> OB-DPR &mdash; Ngobrol Santai, Informasi Tetap Terpercaya &amp; Aktual.
             </p>
+          </div>
+          <div class="social-links-row footer-social-row" aria-label="Ikuti OB-DPR di Sosial Media">
+            <a href="https://www.facebook.com/search/top?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka Facebook OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              <span>FB: OB-DPR</span>
+            </a>
+            <a href="https://www.instagram.com/explore/search/keyword/?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka Instagram OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+              <span>IG: OB-DPR</span>
+            </a>
+            <a href="https://www.tiktok.com/search?q=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka TikTok OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+              <span>TikTok: OB-DPR</span>
+            </a>
+            <a href="https://www.youtube.com/results?search_query=OB-DPR" target="_blank" rel="noopener noreferrer" class="social-handle-btn" aria-label="Buka YouTube OB-DPR di tab baru">
+              <svg class="social-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+              <span>YT: OB-DPR</span>
+            </a>
           </div>
         </div>
 
@@ -1398,7 +1611,7 @@
             <h3 id="lightboxTitle" class="lightbox-title"></h3>
             <p id="lightboxDesc" class="lightbox-desc"></p>
           </div>
-          <span id="lightboxCounter" class="lightbox-counter">1 / 6</span>
+          <span id="lightboxCounter" class="lightbox-counter">1 / 5</span>
         </div>
       </div>
     </div>

@@ -72,12 +72,6 @@ const GALLERY_ITEMS = [
     desc: 'Denyut keseharian warga sekitar lintasan kereta komuter.',
   },
   {
-    src: '/src/assets/images/ob_dpr_about_visual_1797768251321.jpg',
-    alt: 'Ruang diskusi dan kolaborasi OB-DPR',
-    title: 'Ruang Kolaborasi',
-    desc: 'Pertemuan ide, verifikasi, dan penyusunan liputan warga.',
-  },
-  {
     src: '/src/assets/images/ob_dpr_program_01_1797768252709.jpg',
     alt: 'Forum diskusi dan obrolan bersama masyarakat',
     title: 'Forum Obrolan',
@@ -168,10 +162,14 @@ function syncRouteView() {
   const publicSite = document.getElementById('publicSite');
   const adminView = document.getElementById('adminView');
   const backToTopBtn = document.getElementById('backToTopBtn');
+  const edgeMenuTrigger = document.getElementById('edgeMenuTrigger');
+  const curtainMenu = document.getElementById('curtainMenu');
 
   if (publicSite) publicSite.hidden = isAdminRoute;
   if (adminView) adminView.hidden = !isAdminRoute;
   if (isAdminRoute && backToTopBtn) backToTopBtn.hidden = true;
+  if (edgeMenuTrigger) edgeMenuTrigger.hidden = isAdminRoute;
+  if (isAdminRoute && curtainMenu) curtainMenu.hidden = true;
 
   if (isAdminRoute) {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -432,7 +430,7 @@ function initEditorialCursor() {
 
     const onDark = Boolean(
       target.closest(
-        '.hero-section, .section-forest, .section-cta, .admin-topbar, .admin-auth-card, .lightbox-dialog',
+        '.hero-section, .hero-kinetic, .manifesto-band, .split-showcase-dark, .curtain-menu, .section-forest, .section-cta, .admin-topbar, .admin-auth-card, .lightbox-dialog',
       ),
     );
     cursor.classList.toggle('is-on-dark', onDark);
@@ -2705,6 +2703,135 @@ function initWhatsAppLive() {
 }
 
 // ============================================================================
+// 11. LENCANNA-INSPIRED INTRO CURTAIN, || CURTAIN MENU & KINETIC HERO SLIDER
+// ============================================================================
+
+function initIntroCurtain() {
+  const curtain = document.getElementById('introCurtain');
+  if (!curtain) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) {
+    curtain.remove();
+    return;
+  }
+  window.setTimeout(() => {
+    curtain.classList.add('is-done');
+    window.setTimeout(() => {
+      curtain.hidden = true;
+    }, 800);
+  }, 620);
+}
+
+function initCurtainMenu() {
+  const trigger = document.getElementById('edgeMenuTrigger');
+  const menu = document.getElementById('curtainMenu');
+  const closeBtn = document.getElementById('curtainCloseBtn');
+  if (!trigger || !menu) return;
+
+  let prevFocus = null;
+  function setOpen(open) {
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      prevFocus = document.activeElement;
+      closeBtn?.focus();
+    } else if (prevFocus instanceof HTMLElement) {
+      prevFocus.focus();
+    }
+  }
+
+  trigger.addEventListener('click', () => setOpen(true));
+  closeBtn?.addEventListener('click', () => setOpen(false));
+  menu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+    }
+  });
+}
+
+function initHeroSlider() {
+  const slides = Array.from(document.querySelectorAll('[data-hero-slide]'));
+  const counterEl = document.getElementById('heroSlideCounter');
+  const captionEl = document.getElementById('heroSlideCaption');
+  const progressBar = document.getElementById('heroSlideProgressBar');
+  const prevBtn = document.getElementById('heroPrevBtn');
+  const nextBtn = document.getElementById('heroNextBtn');
+  const heroSection = document.getElementById('home');
+
+  if (slides.length === 0) return;
+
+  const captions = [
+    'OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual.',
+    'Menyajikan informasi kehidupan sosial, diskusi warga, dan cerita lingkungan dengan bahasa yang santai dan mudah dipahami.',
+    'Ruang mendengar, berbagi, dan merawat komunikasi positif dari pinggiran untuk semua kalangan.',
+  ];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeIndex = 0;
+  let timerId = 0;
+  let isPaused = false;
+
+  function restartProgress() {
+    if (!progressBar) return;
+    progressBar.classList.remove('is-running');
+    // Force reflow so CSS keyframe resets cleanly on slide change
+    void progressBar.offsetWidth;
+    if (!reducedMotion && !isPaused) {
+      progressBar.classList.add('is-running');
+    }
+  }
+
+  function showSlide(nextIdx) {
+    activeIndex = (nextIdx + slides.length) % slides.length;
+    slides.forEach((slide, idx) => {
+      slide.classList.toggle('is-active', idx === activeIndex);
+    });
+    if (counterEl) {
+      counterEl.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    }
+    if (captionEl) {
+      captionEl.textContent = captions[activeIndex] || captions[0];
+    }
+    restartProgress();
+  }
+
+  function scheduleNext() {
+    window.clearInterval(timerId);
+    if (reducedMotion || isPaused) return;
+    timerId = window.setInterval(() => {
+      if (window.location.hash !== '#admin') {
+        showSlide(activeIndex + 1);
+      }
+    }, 6500);
+  }
+
+  prevBtn?.addEventListener('click', () => {
+    showSlide(activeIndex - 1);
+    scheduleNext();
+  });
+  nextBtn?.addEventListener('click', () => {
+    showSlide(activeIndex + 1);
+    scheduleNext();
+  });
+  heroSection?.addEventListener('mouseenter', () => {
+    isPaused = true;
+    window.clearInterval(timerId);
+    progressBar?.classList.remove('is-running');
+  });
+  heroSection?.addEventListener('mouseleave', () => {
+    isPaused = false;
+    restartProgress();
+    scheduleNext();
+  });
+
+  showSlide(0);
+  scheduleNext();
+}
+
+// ============================================================================
 // BOOTSTRAP
 // ============================================================================
 
@@ -2714,9 +2841,12 @@ document.addEventListener('DOMContentLoaded', () => {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
+  initIntroCurtain();
   initSeoAndMasthead();
   renderBookmarkCounters();
   initNavigation();
+  initCurtainMenu();
+  initHeroSlider();
   initEditorialCursor();
   initRouteNavigation();
   initScrollReveal();

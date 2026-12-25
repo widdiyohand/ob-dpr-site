@@ -328,10 +328,6 @@ export const COVER_IMAGE_PRESETS = Object.freeze([
     url: '/assets/aistudio/pinggiran_rel_d02f55c5.jpg',
   },
   {
-    label: 'Suasana Kolaborasi Redaksi',
-    url: '/src/assets/images/ob_dpr_about_visual_1797768251321.jpg',
-  },
-  {
     label: 'Forum & Diskusi Warga',
     url: '/src/assets/images/ob_dpr_program_01_1797768252709.jpg',
   },
