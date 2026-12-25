@@ -3542,22 +3542,71 @@ h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
 
 .hero-title.hero-kinetic-title {
   text-align: left;
-  font-size: clamp(2.7rem, 6.4vw, 5.25rem);
-  line-height: 1.02;
+  font-size: clamp(2.65rem, 6.2vw, 5.15rem);
+  line-height: 1.04;
   letter-spacing: -0.03em;
+  animation: none;
 }
 
 .hero-line {
   display: block;
+  overflow: hidden;
+  padding: 0.04em 0.12em 0.1em 0.02em;
+  margin: -0.04em -0.12em -0.1em -0.02em;
+}
+
+.hero-char-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.04em 0.1em 0.1em 0.02em;
+  margin: -0.04em -0.1em -0.1em -0.02em;
+}
+
+.hero-char-glyph {
+  display: inline-block;
+  transform: translate3d(0, 118%, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.hero-kinetic-title.is-animating .hero-char-glyph {
+  animation: charWaveRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--char-i, 0) * 18ms);
+}
+
+@keyframes charWaveRise {
+  from {
+    transform: translate3d(0, 118%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
 }
 
 .hero-subtitle.hero-kinetic-sub {
   text-align: left;
   margin-inline: 0;
-  margin-top: 1.4rem;
+  margin-top: 1.35rem;
   max-width: 54ch;
   color: rgba(246, 245, 240, 0.9);
-  transition: opacity 0.35s var(--ease-out);
+}
+
+.hero-subtitle.hero-kinetic-sub.is-caption-entering {
+  animation: captionGlideIn 0.55s var(--ease-out) both;
+}
+
+@keyframes captionGlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .hero-kinetic-bottom {
@@ -3635,40 +3684,84 @@ h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
   border-bottom-color: var(--color-amber);
 }
 
-/* Continuous Editorial Marquee */
+/* Continuous Monumental Display Marquee (Lencanna "Your Branding Companion" Signature) */
 .hero-marquee {
   position: relative;
   z-index: 2;
   overflow: hidden;
-  border-top: 1px solid rgba(246, 245, 240, 0.18);
-  background-color: rgba(14, 18, 16, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  padding-block: 0.85rem;
+  border-top: 1px solid rgba(246, 245, 240, 0.16);
+  background: linear-gradient(180deg, rgba(16, 20, 18, 0.36) 0%, rgba(16, 20, 18, 0.78) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding-block: clamp(0.8rem, 1.8vw, 1.25rem);
 }
 
 .hero-marquee-track {
   display: inline-flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: clamp(1.5rem, 3.5vw, 3rem);
   white-space: nowrap;
-  padding-right: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(246, 245, 240, 0.86);
-  animation: marqueeSlide 32s linear infinite;
+  padding-right: clamp(1.5rem, 3.5vw, 3rem);
+  animation: marqueeSlide 24s linear infinite;
   will-change: transform;
+}
+
+.marquee-display-item {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 6.2vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: rgba(246, 245, 240, 0.9);
+}
+
+.marquee-display-item.is-italic {
+  font-style: italic;
+  color: var(--color-amber);
+}
+
+.marquee-display-sep {
+  font-style: normal;
+  font-family: var(--font-serif);
+  font-weight: 200;
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  color: rgba(246, 245, 240, 0.38);
 }
 
 .hero-marquee:hover .hero-marquee-track {
   animation-play-state: paused;
 }
 
-.marquee-sep {
+/* Scroll-Linked Horizontal Drift Typography Band */
+.scroll-drift-band {
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--color-obsidian);
+  border-top: 1px solid rgba(246, 245, 240, 0.12);
+  border-bottom: 1px solid rgba(246, 245, 240, 0.12);
+  padding-block: clamp(1.25rem, 2.5vw, 2.1rem);
+  user-select: none;
+}
+
+.scroll-drift-track {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 6vw, 5.2rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: rgba(246, 245, 240, 0.88);
+  transform: translate3d(var(--drift-x, 0px), 0, 0);
+  will-change: transform;
+}
+
+.scroll-drift-track em {
   font-style: normal;
   color: var(--color-amber);
+  font-size: 0.55em;
 }
 
 @keyframes marqueeSlide {
@@ -3682,8 +3775,17 @@ h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-marquee-track,
-  .hero-slide-progress-bar.is-running {
+  .hero-slide-progress-bar.is-running,
+  .hero-kinetic-title.is-animating .hero-char-glyph,
+  .hero-subtitle.hero-kinetic-sub.is-caption-entering {
     animation: none !important;
+  }
+  .hero-char-glyph {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .scroll-drift-track {
+    transform: none !important;
   }
   .hero-slide-img,
   .hero-slide.is-active .hero-slide-img {
@@ -3887,7 +3989,7 @@ h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
   position: absolute;
   left: 50%;
   top: clamp(1.25rem, 4vw, 3rem);
-  transform: translateX(-50%);
+  transform: translate3d(-50%, var(--num-shift, 0px), 0);
   z-index: 3;
   font-family: var(--font-serif);
   font-weight: 300;
@@ -3899,6 +4001,7 @@ h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
   pointer-events: none;
   user-select: none;
   font-variant-numeric: tabular-nums;
+  will-change: transform;
 }
 
 .split-row-stone .split-numeral,

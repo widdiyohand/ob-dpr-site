@@ -117,6 +117,9 @@ const state = {
   activeReaderArticle: null,
   previousHashBeforeReader: '',
   defaultDocumentTitle: document.title,
+  defaultMetaDescription:
+    document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
+  defaultOgImage: '/assets/aistudio/pinggiran_rel_d02f55c5.jpg',
   // Admin CMS
   adminArticles: [],
   adminStatusFilter: 'all',
@@ -185,7 +188,31 @@ function syncRouteView() {
   }
 }
 
-function initSeoAndMasthead() {
+function setMetaTag(selector, attrName, attrValue, content) {
+  if (!content) return;
+  let el = document.querySelector(selector);
+  if (!(el instanceof HTMLMetaElement)) {
+    el = document.createElement('meta');
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function resolveAbsoluteAssetUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('/')) return `${window.location.origin}${url}`;
+  return '';
+}
+
+function syncDocumentSeoMeta({ title, description, type = 'website', imageUrl = '' } = {}) {
+  const safeTitle = title || state.defaultDocumentTitle;
+  const safeDescription = description || state.defaultMetaDescription;
+  const absoluteImage = resolveAbsoluteAssetUrl(imageUrl) || resolveAbsoluteAssetUrl(state.defaultOgImage);
+  const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+
+  document.title = safeTitle;
   let canonical = document.getElementById('canonicalLink');
   if (!(canonical instanceof HTMLLinkElement)) {
     canonical = document.createElement('link');
@@ -193,7 +220,26 @@ function initSeoAndMasthead() {
     canonical.id = 'canonicalLink';
     document.head.appendChild(canonical);
   }
-  canonical.href = `${window.location.origin}${window.location.pathname}`;
+  canonical.href = canonicalUrl;
+
+  setMetaTag('meta[name="description"]', 'name', 'description', safeDescription);
+  setMetaTag('meta[property="og:type"]', 'property', 'og:type', type);
+  setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  setMetaTag('meta[property="og:title"]', 'property', 'og:title', safeTitle);
+  setMetaTag('meta[property="og:description"]', 'property', 'og:description', safeDescription);
+  setMetaTag('meta[property="og:image"]', 'property', 'og:image', absoluteImage);
+  setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', safeTitle);
+  setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', safeDescription);
+  setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', absoluteImage);
+}
+
+function initSeoAndMasthead() {
+  syncDocumentSeoMeta({
+    title: state.defaultDocumentTitle,
+    description: state.defaultMetaDescription,
+    type: 'website',
+    imageUrl: state.defaultOgImage,
+  });
   const mastheadDate = document.getElementById('mastheadDate');
   if (mastheadDate) {
     mastheadDate.textContent = `${formatEditionDate()} · Edisi Warga`;
@@ -650,7 +696,12 @@ function openArticleReader(article, options = {}) {
     window.history.replaceState(null, '', `#artikel/${article.slug}`);
   }
   if (article.title) {
-    document.title = `${article.title} — OB-DPR`;
+    syncDocumentSeoMeta({
+      title: `${article.title} — OB-DPR`,
+      description: article.excerpt || state.defaultMetaDescription,
+      type: 'article',
+      imageUrl: isValidCoverImageUrl(article.coverImageUrl) ? article.coverImageUrl : '',
+    });
   }
 
   if (coverWrap && coverImg instanceof HTMLImageElement) {
@@ -694,7 +745,12 @@ function closeArticleReader() {
   if (!modal || modal.hidden) return;
   modal.hidden = true;
   state.activeReaderArticle = null;
-  document.title = state.defaultDocumentTitle;
+  syncDocumentSeoMeta({
+    title: state.defaultDocumentTitle,
+    description: state.defaultMetaDescription,
+    type: 'website',
+    imageUrl: state.defaultOgImage,
+  });
 
   if (parseArticleHashSlug(window.location.hash)) {
     const fallback = state.previousHashBeforeReader || '#program';
@@ -2002,7 +2058,8 @@ function mountSanitizedSvg(rawSvg) {
 
   const cleanSvg = DOMPurify.sanitize(rawSvg, {
     USE_PROFILES: { svg: true },
-    ADD_ATTR: ['data-layer-name', 'viewBox', 'preserveAspectRatio'],
+    ADD_TAGS: ['image'],
+    ADD_ATTR: ['data-layer-name', 'viewBox', 'preserveAspectRatio', 'href'],
   });
 
   stage.innerHTML = cleanSvg;
@@ -2753,8 +2810,113 @@ function initCurtainMenu() {
   });
 }
 
+function renderSplitHeadline(headingEl, lines, animate) {
+  if (!headingEl) return;
+  const fullText = lines.map((item) => item.text).join(' ');
+  headingEl.setAttribute('aria-label', fullText);
+  headingEl.classList.remove('is-animating');
+  headingEl.textContent = '';
+
+  let charIndex = 0;
+  lines.forEach((lineObj) => {
+    const lineSpan = document.createElement('span');
+    lineSpan.className = 'hero-line';
+    const contentHost = lineObj.em ? document.createElement('em') : lineSpan;
+
+    const words = lineObj.text.split(' ');
+    words.forEach((word, wIdx) => {
+      const wordWrap = document.createElement('span');
+      wordWrap.style.display = 'inline-block';
+      wordWrap.style.whiteSpace = 'nowrap';
+
+      for (const ch of word) {
+        const mask = document.createElement('span');
+        mask.className = 'hero-char-mask';
+        mask.setAttribute('aria-hidden', 'true');
+
+        const glyph = document.createElement('span');
+        glyph.className = 'hero-char-glyph';
+        glyph.style.setProperty('--char-i', String(charIndex));
+        if (!animate) {
+          glyph.style.transform = 'none';
+          glyph.style.opacity = '1';
+        }
+        glyph.textContent = ch;
+        mask.appendChild(glyph);
+        wordWrap.appendChild(mask);
+        charIndex += 1;
+      }
+
+      contentHost.appendChild(wordWrap);
+      if (wIdx < words.length - 1) {
+        contentHost.appendChild(document.createTextNode(' '));
+      }
+    });
+
+    if (lineObj.em) {
+      lineSpan.appendChild(contentHost);
+    }
+    headingEl.appendChild(lineSpan);
+  });
+
+  if (animate) {
+    // Force reflow so staggered CSS character wave restarts cleanly
+    void headingEl.offsetWidth;
+    headingEl.classList.add('is-animating');
+  }
+}
+
+function initKineticTextScroll() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion) return;
+
+  const driftTrack = document.querySelector('[data-scroll-drift]');
+  const numerals = Array.from(document.querySelectorAll('.split-numeral'));
+  if (!driftTrack && numerals.length === 0) return;
+
+  let rafId = 0;
+
+  function update() {
+    rafId = 0;
+    const vh = window.innerHeight || 900;
+
+    if (driftTrack) {
+      const rect = driftTrack.getBoundingClientRect();
+      if (rect.bottom > -100 && rect.top < vh + 100) {
+        const progress = (vh - rect.top) / (vh + rect.height);
+        const shift = Math.round((0.5 - progress) * 280 - 90);
+        driftTrack.style.setProperty('--drift-x', `${shift}px`);
+      }
+    }
+
+    if (window.innerWidth > 900) {
+      numerals.forEach((num) => {
+        const row = num.parentElement;
+        if (!row) return;
+        const rect = row.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < vh) {
+          const progress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / vh;
+          const shiftY = Math.round(progress * 38);
+          num.style.setProperty('--num-shift', `${shiftY}px`);
+        }
+      });
+    }
+  }
+
+  function onScroll() {
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
+}
+
 function initHeroSlider() {
   const slides = Array.from(document.querySelectorAll('[data-hero-slide]'));
+  const headingEl = document.getElementById('hero-heading');
   const counterEl = document.getElementById('heroSlideCounter');
   const captionEl = document.getElementById('heroSlideCaption');
   const progressBar = document.getElementById('heroSlideProgressBar');
@@ -2763,6 +2925,24 @@ function initHeroSlider() {
   const heroSection = document.getElementById('home');
 
   if (slides.length === 0) return;
+
+  const slideHeadlines = [
+    [
+      { text: 'Ngobrol Santai,', em: false },
+      { text: 'Informasi Tetap', em: false },
+      { text: 'Terpercaya & Aktual', em: true },
+    ],
+    [
+      { text: 'Dari Pinggiran,', em: false },
+      { text: 'Untuk Semua', em: false },
+      { text: 'Kalangan Warga', em: true },
+    ],
+    [
+      { text: 'Mendengar, Berbagi', em: false },
+      { text: '& Menyampaikan', em: false },
+      { text: 'Kabar Bermakna', em: true },
+    ],
+  ];
 
   const captions = [
     'OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual.',
@@ -2777,7 +2957,6 @@ function initHeroSlider() {
   function restartProgress() {
     if (!progressBar) return;
     progressBar.classList.remove('is-running');
-    // Force reflow so CSS keyframe resets cleanly on slide change
     void progressBar.offsetWidth;
     if (!reducedMotion && !isPaused) {
       progressBar.classList.add('is-running');
@@ -2789,11 +2968,21 @@ function initHeroSlider() {
     slides.forEach((slide, idx) => {
       slide.classList.toggle('is-active', idx === activeIndex);
     });
+    renderSplitHeadline(
+      headingEl,
+      slideHeadlines[activeIndex] || slideHeadlines[0],
+      !reducedMotion,
+    );
     if (counterEl) {
       counterEl.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     }
     if (captionEl) {
+      captionEl.classList.remove('is-caption-entering');
       captionEl.textContent = captions[activeIndex] || captions[0];
+      if (!reducedMotion) {
+        void captionEl.offsetWidth;
+        captionEl.classList.add('is-caption-entering');
+      }
     }
     restartProgress();
   }
@@ -2847,6 +3036,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavigation();
   initCurtainMenu();
   initHeroSlider();
+  initKineticTextScroll();
   initEditorialCursor();
   initRouteNavigation();
   initScrollReveal();

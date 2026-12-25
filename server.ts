@@ -1,8 +1,15 @@
 import 'dotenv/config';
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  injectAbsoluteSeoUrls,
+  resolveSiteOrigin,
+} from './src/utils/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -122,11 +129,32 @@ async function startServer() {
     }
   });
 
+  const getRequestOrigin = (req: express.Request) =>
+    resolveSiteOrigin({
+      appUrl: process.env.APP_URL,
+      protocol: req.protocol,
+      forwardedProto:
+        typeof req.headers['x-forwarded-proto'] === 'string'
+          ? req.headers['x-forwarded-proto']
+          : undefined,
+      host: req.get('host'),
+    });
+
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send(buildRobotsTxt(getRequestOrigin(req)));
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml').send(buildSitemapXml(getRequestOrigin(req)));
+  });
+
   if (isProduction) {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    const indexHtmlTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', (req, res) => {
+      const origin = getRequestOrigin(req);
+      res.type('text/html').send(injectAbsoluteSeoUrls(indexHtmlTemplate, origin));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');

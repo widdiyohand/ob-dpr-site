@@ -8,15 +8,23 @@
       name="description"
       content="OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual."
     />
+    <meta name="author" content="Redaksi OB-DPR" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0C4E36" />
+    <link rel="icon" type="image/jpeg" href="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg" />
     <meta property="og:title" content="OB-DPR — Obrolan Banser Daerah Pinggiran Rel" />
     <meta
       property="og:description"
       content="OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="/" />
     <meta property="og:site_name" content="OB-DPR" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:image" content="/assets/aistudio/pinggiran_rel_d02f55c5.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="OB-DPR — Obrolan Banser Daerah Pinggiran Rel" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="OB-DPR — Obrolan Banser Daerah Pinggiran Rel" />
     <meta
@@ -24,9 +32,7 @@
       content="OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual."
     />
     <meta name="twitter:image" content="/assets/aistudio/pinggiran_rel_d02f55c5.jpg" />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#0C4E36" />
-    <link rel="icon" type="image/jpeg" href="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg" />
+    <meta name="twitter:image:alt" content="OB-DPR — Obrolan Banser Daerah Pinggiran Rel" />
 
     <!-- Editorial Typography: Fraunces (Display Serif), Plus Jakarta Sans (Body), IBM Plex Mono (Meta) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -36,7 +42,7 @@
       rel="stylesheet"
     />
 
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="obDprJsonLd">
       {
         "@context": "https://schema.org",
         "@graph": [
@@ -44,6 +50,7 @@
             "@type": "NewsMediaOrganization",
             "name": "OB-DPR — Obrolan Banser Daerah Pinggiran Rel",
             "alternateName": "OB-DPR",
+            "url": "/",
             "description": "Platform blogger dan media elektronik yang menghadirkan informasi aktual, terpercaya, dan obrolan ringan seputar kehidupan sehari-hari masyarakat.",
             "email": "infokomjakartaselatan@gmail.com",
             "telephone": "+62-881-0235-39243",
@@ -55,11 +62,20 @@
               "addressRegion": "DKI Jakarta",
               "postalCode": "12740",
               "addressCountry": "ID"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "editorial",
+              "telephone": "+62-881-0235-39243",
+              "email": "infokomjakartaselatan@gmail.com",
+              "availableLanguage": ["id"]
             }
           },
           {
             "@type": "WebSite",
             "name": "OB-DPR",
+            "alternateName": "Obrolan Banser Daerah Pinggiran Rel",
+            "url": "/",
             "inLanguage": "id-ID",
             "description": "Ngobrol Santai, Informasi Tetap Terpercaya & Aktual."
           }
@@ -247,7 +263,7 @@
             </div>
 
             <div class="hero-kinetic-copy">
-              <h1 id="hero-heading" class="hero-title hero-kinetic-title">
+              <h1 id="hero-heading" class="hero-title hero-kinetic-title" aria-label="Ngobrol Santai, Informasi Tetap Terpercaya & Aktual">
                 <span class="hero-line">Ngobrol Santai,</span>
                 <span class="hero-line">Informasi Tetap</span>
                 <span class="hero-line"><em>Terpercaya &amp; Aktual</em></span>
@@ -284,18 +300,20 @@
             </div>
           </div>
 
-          <div class="hero-marquee" aria-hidden="true">
+          <div class="hero-marquee hero-marquee-giant" aria-hidden="true">
             <div class="hero-marquee-track">
-              <span>OB-DPR</span><i class="marquee-sep">&bull;</i>
-              <span>Ngobrol Santai</span><i class="marquee-sep">&bull;</i>
-              <span>Informasi Terpercaya &amp; Aktual</span><i class="marquee-sep">&bull;</i>
-              <span>Dari Pinggiran Rel Untuk Semua Kalangan</span><i class="marquee-sep">&bull;</i>
-              <span>Kalibata &middot; Jakarta Selatan</span><i class="marquee-sep">&bull;</i>
-              <span>OB-DPR</span><i class="marquee-sep">&bull;</i>
-              <span>Ngobrol Santai</span><i class="marquee-sep">&bull;</i>
-              <span>Informasi Terpercaya &amp; Aktual</span><i class="marquee-sep">&bull;</i>
-              <span>Dari Pinggiran Rel Untuk Semua Kalangan</span><i class="marquee-sep">&bull;</i>
-              <span>Kalibata &middot; Jakarta Selatan</span><i class="marquee-sep">&bull;</i>
+              <span class="marquee-display-item">Ngobrol Santai</span>
+              <i class="marquee-display-sep">&mdash;</i>
+              <span class="marquee-display-item is-italic">Terpercaya &amp; Aktual</span>
+              <i class="marquee-display-sep">&mdash;</i>
+              <span class="marquee-display-item">Obrolan Pinggiran Rel</span>
+              <i class="marquee-display-sep">&mdash;</i>
+              <span class="marquee-display-item">Ngobrol Santai</span>
+              <i class="marquee-display-sep">&mdash;</i>
+              <span class="marquee-display-item is-italic">Terpercaya &amp; Aktual</span>
+              <i class="marquee-display-sep">&mdash;</i>
+              <span class="marquee-display-item">Obrolan Pinggiran Rel</span>
+              <i class="marquee-display-sep">&mdash;</i>
             </div>
           </div>
         </section>
@@ -458,6 +476,24 @@
             </div>
           </div>
         </section>
+
+        <!-- =========================================================
+             SCROLL-LINKED KINETIC TYPE BAND
+        ========================================================== -->
+        <div class="scroll-drift-band" aria-hidden="true">
+          <div class="scroll-drift-track" data-scroll-drift="left">
+            <span>Dari Pinggiran</span>
+            <em>&bull;</em>
+            <span>Untuk Semua Kalangan</span>
+            <em>&bull;</em>
+            <span>OB-DPR Redaksi</span>
+            <em>&bull;</em>
+            <span>Dari Pinggiran</span>
+            <em>&bull;</em>
+            <span>Untuk Semua Kalangan</span>
+            <em>&bull;</em>
+          </div>
+        </div>
 
         <!-- =========================================================
              EDITORIAL PILLARS — LENCANNA-STYLE ALTERNATING 50/50 SPLIT

@@ -172,26 +172,25 @@ export function generateSafeDocId(prefix = 'doc') {
 export const SVG_TEMPLATES = Object.freeze({
   emblem: {
     title: 'Emblem Identitas OB-DPR',
-    prompt: 'Template emblem geometris OB-DPR bernuansa hijau mint',
+    prompt: 'Template emblem resmi dengan logo OB-DPR bernuansa hijau hutan',
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
   <g id="layer-background" data-layer-name="Latar Belakang">
-    <rect x="0" y="0" width="640" height="400" rx="24" fill="#F8FAF9" />
-    <rect x="20" y="20" width="600" height="360" rx="18" fill="#FFFFFF" stroke="#DCE5E0" stroke-width="2" />
+    <rect x="0" y="0" width="640" height="400" rx="24" fill="#F4F1EA" />
+    <rect x="20" y="20" width="600" height="360" rx="18" fill="#FFFFFF" stroke="#D4CEC1" stroke-width="2" />
   </g>
-  <g id="layer-mint-waves" data-layer-name="Aksen Geometris Mint">
-    <circle cx="540" cy="86" r="110" fill="#AAF0D1" opacity="0.45" />
-    <circle cx="96" cy="330" r="88" fill="#3EB489" opacity="0.16" />
-    <path d="M24 312 Q180 250 350 300 T616 286 L616 380 L24 380 Z" fill="#EBF8F2" />
+  <g id="layer-mint-waves" data-layer-name="Aksen Geometris">
+    <circle cx="548" cy="82" r="106" fill="#0C4E36" opacity="0.08" />
+    <circle cx="96" cy="332" r="88" fill="#F5C726" opacity="0.16" />
+    <path d="M24 316 Q180 264 350 306 T616 290 L616 378 L24 378 Z" fill="#F4F1EA" />
   </g>
-  <g id="layer-emblem-mark" data-layer-name="Simbol Emblem OB-DPR">
-    <rect x="76" y="114" width="128" height="128" rx="30" fill="#217D5B" />
-    <path d="M110 178 C110 161 123 148 140 148 C157 148 170 161 170 178 C170 195 157 208 140 208" fill="none" stroke="#AAF0D1" stroke-width="9" stroke-linecap="round" />
-    <circle cx="140" cy="178" r="15" fill="#FFFFFF" />
+  <g id="layer-emblem-mark" data-layer-name="Logo Resmi OB-DPR">
+    <rect x="54" y="106" width="166" height="166" rx="22" fill="#FFFFFF" stroke="#D4CEC1" stroke-width="2" />
+    <image href="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg" x="62" y="114" width="150" height="150" preserveAspectRatio="xMidYMid meet" />
   </g>
   <g id="layer-typography" data-layer-name="Tipografi Utama">
-    <text x="236" y="168" font-family="Poppins, sans-serif" font-size="44" font-weight="700" fill="#26332E">OB-DPR</text>
-    <text x="236" y="206" font-family="Inter, sans-serif" font-size="18" font-weight="500" fill="#5A6862">Ngobrol Santai · Terpercaya &amp; Aktual</text>
-    <text x="236" y="242" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#217D5B">PORTAL RESMI · 2026</text>
+    <text x="248" y="168" font-family="Fraunces, Georgia, serif" font-size="44" font-weight="600" fill="#0E261C">OB-DPR</text>
+    <text x="248" y="206" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="500" fill="#4A544F">Ngobrol Santai · Terpercaya &amp; Aktual</text>
+    <text x="248" y="242" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="500" fill="#0C4E36">PORTAL RESMI · 2026</text>
   </g>
 </svg>`,
   },
