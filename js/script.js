@@ -13,15 +13,21 @@ import {
   DEFAULT_SEED_ARTICLES,
   SVG_TEMPLATES,
   WHATSAPP_CONFIG,
+  buildArticlePermalink,
+  buildSocialShareUrls,
   buildWhatsAppUrl,
   computeCompressedDimensions,
   estimateReadingTime,
   extractMediaId,
+  filterPublishedArticles,
+  formatEditionDate,
   formatFileSizeLabel,
   formatIndonesianDate,
   isAdminEmail,
   isAllowedUploadMime,
   isValidCoverImageUrl,
+  parseArticleHashSlug,
+  pickRelatedArticles,
   prepareLayerProjectPayload,
   sanitizeMediaFileName,
   slugifyTitle,
@@ -113,7 +119,10 @@ const state = {
   publishedArticles: [],
   publicArticlesLoaded: false,
   publicCategoryFilter: 'all',
+  publicSearchQuery: '',
   activeReaderArticle: null,
+  previousHashBeforeReader: '',
+  defaultDocumentTitle: document.title,
   // Admin CMS
   adminArticles: [],
   adminStatusFilter: 'all',
@@ -154,7 +163,8 @@ function persistLocalBookmarks(list) {
 // ============================================================================
 
 function syncRouteView() {
-  const isAdminRoute = window.location.hash === '#admin';
+  const hash = window.location.hash;
+  const isAdminRoute = hash === '#admin';
   const publicSite = document.getElementById('publicSite');
   const adminView = document.getElementById('adminView');
   const backToTopBtn = document.getElementById('backToTopBtn');
@@ -169,6 +179,36 @@ function syncRouteView() {
     if (state.isAdmin) {
       refreshAdminArticles();
     }
+    return;
+  }
+
+  if (state.publicArticlesLoaded) {
+    openArticleFromHash();
+  }
+}
+
+function initSeoAndMasthead() {
+  let canonical = document.getElementById('canonicalLink');
+  if (!(canonical instanceof HTMLLinkElement)) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.id = 'canonicalLink';
+    document.head.appendChild(canonical);
+  }
+  canonical.href = `${window.location.origin}${window.location.pathname}`;
+  const mastheadDate = document.getElementById('mastheadDate');
+  if (mastheadDate) {
+    mastheadDate.textContent = `${formatEditionDate()} · Edisi Warga`;
+  }
+}
+
+function openArticleFromHash() {
+  const slug = parseArticleHashSlug(window.location.hash);
+  if (!slug) return;
+  if (state.activeReaderArticle && state.activeReaderArticle.slug === slug) return;
+  const matched = state.publishedArticles.find((art) => art.slug === slug);
+  if (matched) {
+    openArticleReader(matched, { syncHash: false });
   }
 }
 
@@ -203,6 +243,10 @@ function initRouteNavigation() {
 function initNavigation() {
   const header = document.getElementById('siteHeader');
   const mainNav = document.getElementById('mainNav');
+  const navList = document.getElementById('navList');
+  const navInkIndicator = document.getElementById('navInkIndicator');
+  const headerProgressBar = document.getElementById('headerProgressBar');
+  const heroImage = document.querySelector('.hero-image');
   const hamburgerBtn = document.getElementById('hamburgerBtn');
   const backToTopBtn = document.getElementById('backToTopBtn');
   const navLinks = Array.from(document.querySelectorAll('.main-nav .nav-link'));
@@ -210,6 +254,48 @@ function initNavigation() {
   const sections = sectionIds
     .map((id) => document.getElementById(id))
     .filter((el) => el !== null);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hoveredNavLink = null;
+  let scrollRafId = 0;
+
+  function moveNavIndicator(targetLink) {
+    if (!navInkIndicator || !navList || !(targetLink instanceof HTMLElement)) return;
+    if (window.innerWidth <= 820) {
+      navInkIndicator.style.opacity = '0';
+      return;
+    }
+    const listRect = navList.getBoundingClientRect();
+    const linkRect = targetLink.getBoundingClientRect();
+    const left = linkRect.left - listRect.left;
+    const width = Math.max(0, linkRect.width);
+    navInkIndicator.style.transform = `translate3d(${left.toFixed(1)}px, 0, 0) scaleX(${width.toFixed(1)})`;
+    navInkIndicator.style.opacity = width > 0 ? '1' : '0';
+  }
+
+  function syncActiveIndicator() {
+    const activeLink = hoveredNavLink || navLinks.find((link) => link.classList.contains('is-active')) || navLinks[0];
+    if (activeLink) moveNavIndicator(activeLink);
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener('mouseenter', () => {
+      hoveredNavLink = link;
+      moveNavIndicator(link);
+    });
+    link.addEventListener('focus', () => {
+      hoveredNavLink = link;
+      moveNavIndicator(link);
+    });
+  });
+
+  navList?.addEventListener('mouseleave', () => {
+    hoveredNavLink = null;
+    syncActiveIndicator();
+  });
+  navList?.addEventListener('focusout', () => {
+    hoveredNavLink = null;
+    syncActiveIndicator();
+  });
 
   function setMenuOpen(isOpen) {
     if (!mainNav || !hamburgerBtn) return;
@@ -254,7 +340,8 @@ function initNavigation() {
     }
   });
 
-  function handleScroll() {
+  function updateScrollEffects() {
+    scrollRafId = 0;
     if (window.location.hash === '#admin') {
       if (backToTopBtn) backToTopBtn.hidden = true;
       return;
@@ -263,6 +350,17 @@ function initNavigation() {
     header?.classList.toggle('is-scrolled', scrollY > 18);
     if (backToTopBtn) {
       backToTopBtn.hidden = scrollY < 380;
+    }
+
+    if (headerProgressBar) {
+      const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, scrollY / scrollable));
+      headerProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+
+    if (heroImage instanceof HTMLElement && !reducedMotion && scrollY < 960) {
+      const shift = Math.min(28, scrollY * 0.045);
+      heroImage.style.setProperty('--hero-parallax', `${shift.toFixed(1)}px`);
     }
 
     let currentId = 'home';
@@ -276,14 +374,155 @@ function initNavigation() {
       const href = link.getAttribute('href');
       link.classList.toggle('is-active', href === `#${currentId}`);
     }
+    syncActiveIndicator();
   }
 
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll();
+  function requestScrollUpdate() {
+    if (!scrollRafId) {
+      scrollRafId = window.requestAnimationFrame(updateScrollEffects);
+    }
+  }
+
+  window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+  window.addEventListener('resize', () => {
+    syncActiveIndicator();
+  });
+  updateScrollEffects();
+  window.requestAnimationFrame(syncActiveIndicator);
 
   backToTopBtn?.addEventListener('click', () => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+}
+
+function initEditorialCursor() {
+  const cursor = document.getElementById('editorialCursor');
+  const ring = document.getElementById('cursorRing');
+  const dot = document.getElementById('cursorDot');
+  const label = document.getElementById('cursorLabel');
+
+  if (!cursor || !ring || !dot || !label) return;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!finePointer || reducedMotion) return;
+
+  let targetX = -100;
+  let targetY = -100;
+  let ringX = -100;
+  let ringY = -100;
+  let hasMoved = false;
+  let rafId = 0;
+
+  function renderFrame() {
+    ringX += (targetX - ringX) * 0.18;
+    ringY += (targetY - ringY) * 0.18;
+
+    dot.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
+    ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+
+    if (Math.abs(targetX - ringX) > 0.15 || Math.abs(targetY - ringY) > 0.15) {
+      rafId = window.requestAnimationFrame(renderFrame);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  function updateCursorIntent(target) {
+    if (!(target instanceof Element)) return;
+
+    const onDark = Boolean(
+      target.closest(
+        '.hero-section, .section-forest, .section-cta, .admin-topbar, .admin-auth-card, .lightbox-dialog',
+      ),
+    );
+    cursor.classList.toggle('is-on-dark', onDark);
+
+    const isTextField = Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
+    cursor.classList.toggle('is-text', isTextField);
+    if (isTextField) {
+      cursor.classList.remove('has-label', 'is-interactive');
+      label.textContent = '';
+      return;
+    }
+
+    const readTarget = target.closest(
+      '.lead-story-card, .article-card, .archive-title-btn, .reader-related-card',
+    );
+    if (readTarget && !target.closest('.bookmark-btn')) {
+      cursor.classList.add('has-label');
+      cursor.classList.remove('is-interactive');
+      label.textContent = 'Baca';
+      return;
+    }
+
+    if (target.closest('.gallery-item')) {
+      cursor.classList.add('has-label');
+      cursor.classList.remove('is-interactive');
+      label.textContent = 'Lihat';
+      return;
+    }
+
+    const interactive = Boolean(target.closest('a, button, [role="tab"], .photo-dropzone'));
+    cursor.classList.remove('has-label');
+    cursor.classList.toggle('is-interactive', interactive);
+    label.textContent = '';
+  }
+
+  document.addEventListener(
+    'mousemove',
+    (event) => {
+      if (window.innerWidth <= 820) {
+        cursor.classList.remove('is-visible', 'has-label', 'is-interactive', 'is-text');
+        return;
+      }
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!hasMoved) {
+        hasMoved = true;
+        ringX = targetX;
+        ringY = targetY;
+        cursor.classList.add('is-visible');
+      }
+      updateCursorIntent(event.target);
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    },
+    { passive: true },
+  );
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!hasMoved || window.innerWidth <= 820) return;
+      const under = document.elementFromPoint(targetX, targetY);
+      if (under) updateCursorIntent(under);
+    },
+    { passive: true },
+  );
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth <= 820) {
+      cursor.classList.remove('is-visible', 'has-label', 'is-interactive', 'is-text', 'is-pressed');
+      hasMoved = false;
+    }
+  });
+
+  document.addEventListener('touchstart', () => {
+    cursor.classList.remove('is-visible', 'has-label', 'is-interactive', 'is-text', 'is-pressed');
+    hasMoved = false;
+  }, { passive: true });
+
+  document.addEventListener('mousedown', () => cursor.classList.add('is-pressed'));
+  document.addEventListener('mouseup', () => cursor.classList.remove('is-pressed'));
+
+  document.documentElement.addEventListener('mouseleave', () => {
+    cursor.classList.remove('is-visible', 'has-label', 'is-interactive', 'is-text', 'is-pressed');
+    hasMoved = false;
+  });
+
+  document.documentElement.addEventListener('mouseenter', () => {
+    if (hasMoved && window.innerWidth > 820) cursor.classList.add('is-visible');
   });
 }
 
@@ -319,8 +558,55 @@ function initScrollReveal() {
 // 4. ARTICLE READER MODAL (USED BY PUBLIC SITE & ADMIN PREVIEW)
 // ============================================================================
 
-function openArticleReader(article) {
+function updateReaderProgress() {
+  const dialog = document.getElementById('readerDialog');
+  const bar = document.getElementById('readerProgressBar');
+  if (!dialog || !bar) return;
+  const maxScroll = dialog.scrollHeight - dialog.clientHeight;
+  const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, dialog.scrollTop / maxScroll)) : 0;
+  bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+}
+
+function renderRelatedStories(article) {
+  const section = document.getElementById('readerRelatedSection');
+  const list = document.getElementById('readerRelatedList');
+  if (!section || !list) return;
+
+  list.innerHTML = '';
+  const related =
+    window.location.hash === '#admin'
+      ? []
+      : pickRelatedArticles(state.publishedArticles, article, 3);
+
+  if (related.length === 0) {
+    section.hidden = true;
+    return;
+  }
+
+  related.forEach((rel) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'reader-related-card';
+
+    const meta = document.createElement('span');
+    meta.className = 'reader-related-meta';
+    meta.textContent = rel.category || 'Berita';
+
+    const title = document.createElement('span');
+    title.className = 'reader-related-title';
+    title.textContent = rel.title || '';
+
+    card.append(meta, title);
+    card.addEventListener('click', () => openArticleReader(rel));
+    list.appendChild(card);
+  });
+
+  section.hidden = false;
+}
+
+function openArticleReader(article, options = {}) {
   const modal = document.getElementById('articleReaderModal');
+  const dialog = document.getElementById('readerDialog');
   const metaEl = document.getElementById('readerMeta');
   const titleEl = document.getElementById('readerTitle');
   const excerptEl = document.getElementById('readerExcerpt');
@@ -328,10 +614,18 @@ function openArticleReader(article) {
   const coverImg = document.getElementById('readerCoverImage');
   const bodyEl = document.getElementById('readerBody');
   const closeBtn = document.getElementById('readerCloseBtn');
+  const shareWa = document.getElementById('readerShareWa');
+  const shareX = document.getElementById('readerShareX');
+  const shareFb = document.getElementById('readerShareFb');
+  const shareFeedback = document.getElementById('readerShareFeedback');
 
   if (!modal || !article) return;
 
-  state.lastFocusedElement = document.activeElement;
+  const isAlreadyOpen = !modal.hidden;
+  if (!isAlreadyOpen) {
+    state.lastFocusedElement = document.activeElement;
+    state.previousHashBeforeReader = window.location.hash === '#admin' ? '#admin' : '#program';
+  }
   state.activeReaderArticle = article;
 
   const dateText = formatIndonesianDate(article.publishedAt || article.updatedAt || article.createdAt);
@@ -343,6 +637,23 @@ function openArticleReader(article) {
   }
   if (titleEl) titleEl.textContent = article.title || '';
   if (excerptEl) excerptEl.textContent = article.excerpt || '';
+  if (shareFeedback) shareFeedback.textContent = '';
+
+  const permalink = buildArticlePermalink(window.location.href, article.slug || article.title || '');
+  const shareUrls = buildSocialShareUrls({
+    title: article.title || 'Publikasi OB-DPR',
+    url: permalink,
+  });
+  if (shareWa instanceof HTMLAnchorElement) shareWa.href = shareUrls.whatsapp;
+  if (shareX instanceof HTMLAnchorElement) shareX.href = shareUrls.x;
+  if (shareFb instanceof HTMLAnchorElement) shareFb.href = shareUrls.facebook;
+
+  if (options.syncHash !== false && window.location.hash !== '#admin' && article.slug) {
+    window.history.replaceState(null, '', `#artikel/${article.slug}`);
+  }
+  if (article.title) {
+    document.title = `${article.title} — OB-DPR`;
+  }
 
   if (coverWrap && coverImg instanceof HTMLImageElement) {
     if (article.coverImageUrl && isValidCoverImageUrl(article.coverImageUrl)) {
@@ -370,8 +681,13 @@ function openArticleReader(article) {
     }
   }
 
+  renderRelatedStories(article);
   updateReaderBookmarkButton();
   modal.hidden = false;
+  if (dialog) {
+    dialog.scrollTop = 0;
+  }
+  updateReaderProgress();
   closeBtn?.focus();
 }
 
@@ -380,6 +696,13 @@ function closeArticleReader() {
   if (!modal || modal.hidden) return;
   modal.hidden = true;
   state.activeReaderArticle = null;
+  document.title = state.defaultDocumentTitle;
+
+  if (parseArticleHashSlug(window.location.hash)) {
+    const fallback = state.previousHashBeforeReader || '#program';
+    window.history.replaceState(null, '', fallback);
+  }
+
   if (state.lastFocusedElement instanceof HTMLElement) {
     state.lastFocusedElement.focus();
   }
@@ -416,14 +739,23 @@ function renderBookmarkCounters() {
   if (summaryEl) {
     summaryEl.textContent = `${state.bookmarks.length} berita tersimpan`;
   }
+  const savedTab = document.getElementById('savedFilterTab');
+  if (savedTab) {
+    savedTab.textContent =
+      state.bookmarks.length > 0 ? `Tersimpan (${state.bookmarks.length})` : 'Tersimpan';
+  }
 }
 
 function initArticleReaderModal() {
   const modal = document.getElementById('articleReaderModal');
+  const dialog = document.getElementById('readerDialog');
   const closeBtn = document.getElementById('readerCloseBtn');
   const dismissBtn = document.getElementById('readerDismissBtn');
   const bookmarkBtn = document.getElementById('readerBookmarkBtn');
+  const copyLinkBtn = document.getElementById('readerCopyLinkBtn');
+  const shareFeedback = document.getElementById('readerShareFeedback');
 
+  dialog?.addEventListener('scroll', updateReaderProgress, { passive: true });
   closeBtn?.addEventListener('click', closeArticleReader);
   dismissBtn?.addEventListener('click', closeArticleReader);
   bookmarkBtn?.addEventListener('click', () => {
@@ -431,12 +763,67 @@ function initArticleReaderModal() {
       handleToggleBookmark(state.activeReaderArticle.id);
     }
   });
+  copyLinkBtn?.addEventListener('click', async () => {
+    if (!state.activeReaderArticle) return;
+    const permalink = buildArticlePermalink(
+      window.location.href,
+      state.activeReaderArticle.slug || state.activeReaderArticle.title || '',
+    );
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(permalink);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+      if (shareFeedback) shareFeedback.textContent = 'Tautan disalin!';
+    } catch {
+      if (shareFeedback) shareFeedback.textContent = 'Salin tautan dari bilah alamat browser.';
+    }
+    window.setTimeout(() => {
+      if (shareFeedback) shareFeedback.textContent = '';
+    }, 2600);
+  });
   modal?.addEventListener('click', (event) => {
     if (event.target === modal) closeArticleReader();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && modal && !modal.hidden) {
       closeArticleReader();
+    }
+  });
+}
+
+function initEditorialPolicyModal() {
+  const openBtn = document.getElementById('openEditorialPolicyBtn');
+  const modal = document.getElementById('editorialPolicyModal');
+  const closeBtn = document.getElementById('policyCloseBtn');
+  const dismissBtn = document.getElementById('policyDismissBtn');
+
+  if (!modal) return;
+
+  let previousFocus = null;
+  function openPolicy() {
+    previousFocus = document.activeElement;
+    modal.hidden = false;
+    closeBtn?.focus();
+  }
+  function closePolicy() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    if (previousFocus instanceof HTMLElement) {
+      previousFocus.focus();
+    }
+  }
+
+  openBtn?.addEventListener('click', openPolicy);
+  closeBtn?.addEventListener('click', closePolicy);
+  dismissBtn?.addEventListener('click', closePolicy);
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) closePolicy();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !modal.hidden) {
+      closePolicy();
     }
   });
 }
@@ -482,9 +869,11 @@ function renderPublicArticles() {
 
   container.innerHTML = '';
 
-  const filtered = state.publishedArticles.filter(
-    (art) => state.publicCategoryFilter === 'all' || art.category === state.publicCategoryFilter,
-  );
+  const filtered = filterPublishedArticles(state.publishedArticles, {
+    category: state.publicCategoryFilter,
+    query: state.publicSearchQuery,
+    bookmarkedIds: state.bookmarks,
+  });
 
   if (filtered.length === 0) {
     const empty = document.createElement('div');
@@ -492,17 +881,23 @@ function renderPublicArticles() {
 
     const title = document.createElement('p');
     title.className = 'empty-title';
-    title.textContent =
-      state.publishedArticles.length === 0
-        ? 'Belum ada publikasi yang diterbitkan'
-        : `Belum ada tulisan pada kategori ${state.publicCategoryFilter}`;
-
     const desc = document.createElement('p');
     desc.className = 'empty-desc';
-    desc.textContent =
-      state.publishedArticles.length === 0
-        ? 'Masuk ke halaman Admin Redaksi untuk mulai menulis dan menerbitkan berita pertama OB-DPR.'
-        : 'Coba pilih kategori lain atau tampilkan semua publikasi.';
+
+    if (state.publishedArticles.length === 0) {
+      title.textContent = 'Belum ada publikasi yang diterbitkan';
+      desc.textContent =
+        'Masuk ke halaman Admin Redaksi untuk mulai menulis dan menerbitkan berita pertama OB-DPR.';
+    } else if (state.publicCategoryFilter === 'saved' && !state.publicSearchQuery.trim()) {
+      title.textContent = 'Belum ada artikel tersimpan';
+      desc.textContent = 'Tekan tombol "Simpan" pada berita pilihan Anda agar mudah dibaca kembali nanti.';
+    } else if (state.publicSearchQuery.trim()) {
+      title.textContent = `Tidak ada hasil untuk "${state.publicSearchQuery.trim()}"`;
+      desc.textContent = 'Coba gunakan kata kunci lain atau pilih tab "Semua" untuk melihat seluruh publikasi.';
+    } else {
+      title.textContent = `Belum ada tulisan pada kategori ${state.publicCategoryFilter}`;
+      desc.textContent = 'Coba pilih kategori lain atau tampilkan semua publikasi.';
+    }
 
     empty.append(title, desc);
 
@@ -632,11 +1027,14 @@ async function refreshPublicArticles() {
   } finally {
     state.publicArticlesLoaded = true;
     renderPublicArticles();
+    openArticleFromHash();
   }
 }
 
 function initPublicArticleFilters() {
   const filterBtns = Array.from(document.querySelectorAll('[data-article-filter]'));
+  const searchInput = document.getElementById('publicSearchInput');
+
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = btn.getAttribute('data-article-filter') || 'all';
@@ -648,6 +1046,13 @@ function initPublicArticleFilters() {
       });
       renderPublicArticles();
     });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    if (searchInput instanceof HTMLInputElement) {
+      state.publicSearchQuery = searchInput.value;
+      renderPublicArticles();
+    }
   });
 }
 
@@ -2309,10 +2714,14 @@ document.addEventListener('DOMContentLoaded', () => {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
+  initSeoAndMasthead();
+  renderBookmarkCounters();
   initNavigation();
+  initEditorialCursor();
   initRouteNavigation();
   initScrollReveal();
   initArticleReaderModal();
+  initEditorialPolicyModal();
   initPublicArticleFilters();
   initAdminCms();
   initGalleryLightbox();

@@ -190,7 +190,7 @@ export const SVG_TEMPLATES = Object.freeze({
   </g>
   <g id="layer-typography" data-layer-name="Tipografi Utama">
     <text x="236" y="168" font-family="Poppins, sans-serif" font-size="44" font-weight="700" fill="#26332E">OB-DPR</text>
-    <text x="236" y="206" font-family="Inter, sans-serif" font-size="18" font-weight="500" fill="#5A6862">[TULIS TAGLINE IDENTITAS OB-DPR]</text>
+    <text x="236" y="206" font-family="Inter, sans-serif" font-size="18" font-weight="500" fill="#5A6862">Ngobrol Santai · Terpercaya &amp; Aktual</text>
     <text x="236" y="242" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#217D5B">PORTAL RESMI · 2026</text>
   </g>
 </svg>`,
@@ -640,5 +640,115 @@ export const DEFAULT_SEED_ARTICLES = Object.freeze([
     featured: false,
   },
 ]);
+
+// ============================================================================
+// EDITORIAL READER UTILITIES (SEARCH, PERMALINK, SHARE, RELATED, MASTHEAD)
+// ============================================================================
+
+export const ARTICLE_HASH_PREFIX = '#artikel/';
+
+/**
+ * Filters published articles by category ('all', 'saved', or category name) and free-text query.
+ * @param {Array<Record<string, any>>} articles
+ * @param {{ category?: string, query?: string, bookmarkedIds?: string[] }} options
+ */
+export function filterPublishedArticles(articles, options = {}) {
+  const list = Array.isArray(articles) ? articles : [];
+  const category = String(options.category ?? 'all').trim();
+  const queryText = String(options.query ?? '').trim().toLowerCase();
+  const savedSet = new Set(Array.isArray(options.bookmarkedIds) ? options.bookmarkedIds : []);
+
+  return list.filter((art) => {
+    if (!art || typeof art !== 'object') return false;
+    const categoryOk =
+      category === 'all'
+        ? true
+        : category === 'saved'
+          ? savedSet.has(art.id)
+          : art.category === category;
+    if (!categoryOk) return false;
+    if (!queryText) return true;
+    const haystack = [art.title, art.excerpt, art.category, art.authorName]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(queryText);
+  });
+}
+
+/**
+ * Parses a URL hash like "#artikel/obrolan-pagi" and returns the sanitized slug or null.
+ * @param {string | null | undefined} hash
+ */
+export function parseArticleHashSlug(hash) {
+  const raw = String(hash ?? '').trim();
+  if (!raw.startsWith(ARTICLE_HASH_PREFIX)) return null;
+  const slug = raw.slice(ARTICLE_HASH_PREFIX.length).split('?')[0].trim().toLowerCase();
+  if (slug.length < ARTICLE_LIMITS.slugMin || !ARTICLE_LIMITS.slugPattern.test(slug)) {
+    return null;
+  }
+  return slug;
+}
+
+/**
+ * Builds a clean shareable permalink URL for an article using #artikel/<slug>.
+ * @param {string} baseUrl
+ * @param {string} slug
+ */
+export function buildArticlePermalink(baseUrl, slug) {
+  const cleanBase = String(baseUrl ?? '').split('#')[0].split('?')[0].trim();
+  const cleanSlug = slugifyTitle(slug);
+  if (!cleanSlug) return cleanBase;
+  return `${cleanBase}${ARTICLE_HASH_PREFIX}${cleanSlug}`;
+}
+
+/**
+ * Builds real, zero-popup share URLs for WhatsApp, X (Twitter), and Facebook.
+ * @param {{ title: string, url: string }} input
+ */
+export function buildSocialShareUrls(input) {
+  const title = String(input?.title ?? '').trim() || 'Publikasi OB-DPR';
+  const url = String(input?.url ?? '').trim();
+  const waText = url ? `${title}\n\nBaca selengkapnya di OB-DPR: ${url}` : title;
+  return {
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(waText)}`,
+    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+  };
+}
+
+/**
+ * Picks up to maxCount related articles, prioritizing matching category first.
+ * @param {Array<Record<string, any>>} allArticles
+ * @param {Record<string, any> | null} currentArticle
+ * @param {number} [maxCount=3]
+ */
+export function pickRelatedArticles(allArticles, currentArticle, maxCount = 3) {
+  if (!Array.isArray(allArticles) || !currentArticle) return [];
+  const cap = Math.max(0, Math.floor(maxCount));
+  const others = allArticles.filter((a) => a && a.id !== currentArticle.id);
+  const sameCategory = others.filter((a) => a.category === currentArticle.category);
+  const differentCategory = others.filter((a) => a.category !== currentArticle.category);
+  return [...sameCategory, ...differentCategory].slice(0, cap);
+}
+
+/**
+ * Formats the real current date for the editorial masthead in Indonesian.
+ * @param {Date} [date=new Date()]
+ */
+export function formatEditionDate(date = new Date()) {
+  const target = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(target);
+  } catch {
+    return target.toDateString();
+  }
+}
+
 
 

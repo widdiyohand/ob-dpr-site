@@ -14,7 +14,18 @@
       content="OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OB-DPR" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:image" content="/assets/aistudio/pinggiran_rel_d02f55c5.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OB-DPR — Obrolan Banser Daerah Pinggiran Rel" />
+    <meta
+      name="twitter:description"
+      content="OB-DPR adalah Obrolan Banser Daerah Pinggiran Rel, obrolan ringan tentang keseharian masyarakat yang terpercaya dan aktual."
+    />
+    <meta name="twitter:image" content="/assets/aistudio/pinggiran_rel_d02f55c5.jpg" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0C4E36" />
     <link rel="icon" type="image/jpeg" href="/assets/aistudio/logo_OB-DPR_879c93a1.jpeg" />
 
     <!-- Editorial Typography: Fraunces (Display Serif), Plus Jakarta Sans (Body), IBM Plex Mono (Meta) -->
@@ -25,10 +36,49 @@
       rel="stylesheet"
     />
 
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "NewsMediaOrganization",
+            "name": "OB-DPR — Obrolan Banser Daerah Pinggiran Rel",
+            "alternateName": "OB-DPR",
+            "description": "Platform blogger dan media elektronik yang menghadirkan informasi aktual, terpercaya, dan obrolan ringan seputar kehidupan sehari-hari masyarakat.",
+            "email": "infokomjakartaselatan@gmail.com",
+            "telephone": "+62-881-0235-39243",
+            "logo": "/assets/aistudio/logo_OB-DPR_879c93a1.jpeg",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Jl. Kalibata Timur I No.12 1, RT.1/RW.8, Kalibata, Kec. Pancoran",
+              "addressLocality": "Jakarta Selatan",
+              "addressRegion": "DKI Jakarta",
+              "postalCode": "12740",
+              "addressCountry": "ID"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "OB-DPR",
+            "inLanguage": "id-ID",
+            "description": "Ngobrol Santai, Informasi Tetap Terpercaya & Aktual."
+          }
+        ]
+      }
+    </script>
+
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+    <!-- Anti-AI-Slop Editorial Ink Cursor (desktop fine-pointer only) -->
+    <div class="editorial-cursor" id="editorialCursor" aria-hidden="true">
+      <div class="cursor-ring" id="cursorRing">
+        <span class="cursor-label" id="cursorLabel"></span>
+      </div>
+      <div class="cursor-dot" id="cursorDot"></div>
+    </div>
 
     <!-- =========================================================
          PUBLIC SITE WRAPPER (Hidden when #admin view is active)
@@ -48,12 +98,13 @@
           </a>
 
           <nav class="main-nav" id="mainNav" aria-label="Navigasi Utama">
-            <ul class="nav-list">
+            <ul class="nav-list" id="navList">
               <li><a href="#home" class="nav-link is-active">Beranda</a></li>
               <li><a href="#program" class="nav-link">Berita</a></li>
               <li><a href="#about" class="nav-link">Tentang</a></li>
               <li><a href="#gallery" class="nav-link">Galeri</a></li>
               <li><a href="#contact" class="nav-link">Kontak</a></li>
+              <li class="nav-ink-indicator" id="navInkIndicator" aria-hidden="true"></li>
             </ul>
             <a href="#admin" class="btn btn-amber nav-mobile-cta" data-open-admin>
               Login Admin
@@ -77,6 +128,9 @@
               <span class="hamburger-bar" aria-hidden="true"></span>
             </button>
           </div>
+        </div>
+        <div class="header-progress-track" aria-hidden="true">
+          <div class="header-progress-bar" id="headerProgressBar"></div>
         </div>
       </header>
 
@@ -114,7 +168,7 @@
             <figure class="hero-showcase-card">
               <div class="hero-showcase-chrome" aria-hidden="true">
                 <span class="chrome-brand">OB-DPR Redaksi</span>
-                <span class="chrome-note">Edisi Warga · Terpercaya &amp; Aktual</span>
+                <span class="chrome-note" id="mastheadDate">Edisi Warga · Terpercaya &amp; Aktual</span>
               </div>
               <div class="hero-media-frame">
                 <img
@@ -159,25 +213,41 @@
               </div>
             </div>
 
-            <div class="filter-tabs" role="tablist" aria-label="Filter kategori publikasi">
-              <button type="button" class="filter-tab is-active" data-article-filter="all" role="tab" aria-selected="true">
-                Semua
-              </button>
-              <button type="button" class="filter-tab" data-article-filter="Berita" role="tab" aria-selected="false">
-                Berita
-              </button>
-              <button type="button" class="filter-tab" data-article-filter="Opini" role="tab" aria-selected="false">
-                Opini
-              </button>
-              <button type="button" class="filter-tab" data-article-filter="Kegiatan" role="tab" aria-selected="false">
-                Kegiatan
-              </button>
-              <button type="button" class="filter-tab" data-article-filter="Informasi" role="tab" aria-selected="false">
-                Informasi
-              </button>
-              <button type="button" class="filter-tab" data-article-filter="Komunitas" role="tab" aria-selected="false">
-                Komunitas
-              </button>
+            <div class="publication-toolbar">
+              <div class="filter-tabs" role="tablist" aria-label="Filter kategori publikasi">
+                <button type="button" class="filter-tab is-active" data-article-filter="all" role="tab" aria-selected="true">
+                  Semua
+                </button>
+                <button type="button" class="filter-tab" data-article-filter="Berita" role="tab" aria-selected="false">
+                  Berita
+                </button>
+                <button type="button" class="filter-tab" data-article-filter="Opini" role="tab" aria-selected="false">
+                  Opini
+                </button>
+                <button type="button" class="filter-tab" data-article-filter="Kegiatan" role="tab" aria-selected="false">
+                  Kegiatan
+                </button>
+                <button type="button" class="filter-tab" data-article-filter="Informasi" role="tab" aria-selected="false">
+                  Informasi
+                </button>
+                <button type="button" class="filter-tab" data-article-filter="Komunitas" role="tab" aria-selected="false">
+                  Komunitas
+                </button>
+                <button type="button" class="filter-tab" data-article-filter="saved" role="tab" aria-selected="false" id="savedFilterTab">
+                  Tersimpan
+                </button>
+              </div>
+
+              <div class="public-search-wrap">
+                <label for="publicSearchInput" class="sr-only">Cari berita atau topik</label>
+                <input
+                  type="search"
+                  id="publicSearchInput"
+                  class="form-input public-search-input"
+                  placeholder="Cari judul atau topik..."
+                  autocomplete="off"
+                />
+              </div>
             </div>
 
             <div id="publicArticlesContainer" class="articles-layout" aria-live="polite">
@@ -245,16 +315,16 @@
                 <div class="vm-block">
                   <h3 class="vm-heading">Visi</h3>
                   <p class="vm-text">
-                    [TULIS VISI RESMI OB-DPR DI SINI SECARA SINGKAT, JELAS, DAN TERUKUR.]
+                    Menjadi ruang informasi dan obrolan masyarakat yang santai, mudah dipahami, aktual, serta dipercaya lintas kalangan dari lingkungan sekitar untuk semua.
                   </p>
                 </div>
 
                 <div class="vm-block">
                   <h3 class="vm-heading">Misi</h3>
                   <ol class="mission-list">
-                    <li>[TULIS POIN MISI OB-DPR 01 DI SINI.]</li>
-                    <li>[TULIS POIN MISI OB-DPR 02 DI SINI.]</li>
-                    <li>[TULIS POIN MISI OB-DPR 03 DI SINI.]</li>
+                    <li>Menyampaikan informasi kehidupan sosial, peristiwa lingkungan, dan isu kemasyarakatan secara aktual serta terpercaya.</li>
+                    <li>Menghadirkan gaya bahasa yang santai, komunikatif, dan mudah dipahami seluruh lapisan pembaca.</li>
+                    <li>Membangun kesadaran, memperluas wawasan, dan menjaga ruang komunikasi publik yang positif.</li>
                   </ol>
                 </div>
               </div>
@@ -775,6 +845,7 @@
             <a href="#gallery">Galeri</a>
             <a href="#studio">Studio SVG</a>
             <a href="#contact">Kontak</a>
+            <button type="button" class="footer-link-btn" id="openEditorialPolicyBtn">Pedoman Redaksi</button>
             <a href="#admin" data-open-admin>Admin Redaksi</a>
           </nav>
 
@@ -1162,7 +1233,10 @@
       aria-labelledby="readerTitle"
       hidden
     >
-      <article class="reader-dialog">
+      <article class="reader-dialog" id="readerDialog">
+        <div class="reader-progress-track" aria-hidden="true">
+          <div class="reader-progress-bar" id="readerProgressBar"></div>
+        </div>
         <button
           type="button"
           class="modal-close-btn"
@@ -1175,17 +1249,75 @@
           <p class="meta-line" id="readerMeta"></p>
           <h2 id="readerTitle" class="reader-title"></h2>
           <p id="readerExcerpt" class="reader-excerpt"></p>
+          <div class="reader-share-bar" aria-label="Bagikan artikel">
+            <span class="share-label">Bagikan:</span>
+            <a id="readerShareWa" class="share-link" target="_blank" rel="noopener noreferrer" href="#">WhatsApp</a>
+            <a id="readerShareX" class="share-link" target="_blank" rel="noopener noreferrer" href="#">X</a>
+            <a id="readerShareFb" class="share-link" target="_blank" rel="noopener noreferrer" href="#">Facebook</a>
+            <button type="button" class="share-link share-copy-btn" id="readerCopyLinkBtn">Salin Tautan</button>
+            <span class="share-feedback" id="readerShareFeedback" role="status" aria-live="polite"></span>
+          </div>
         </div>
         <figure class="reader-cover-wrap" id="readerCoverWrap" hidden>
-          <img id="readerCoverImage" src="" alt="" class="reader-cover-image" />
+          <img id="readerCoverImage" src="" alt="" class="reader-cover-image" referrerpolicy="no-referrer" />
         </figure>
         <div id="readerBody" class="reader-body"></div>
+
+        <section class="reader-related" id="readerRelatedSection" hidden aria-labelledby="readerRelatedHeading">
+          <h3 id="readerRelatedHeading" class="reader-related-heading">Baca Juga</h3>
+          <div class="reader-related-list" id="readerRelatedList"></div>
+        </section>
+
         <div class="reader-footer">
           <button type="button" class="btn btn-outline" id="readerBookmarkBtn">
             Simpan
           </button>
           <button type="button" class="btn btn-forest" id="readerDismissBtn">
             Selesai Membaca
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- =========================================================
+         PEDOMAN REDAKSI & HAK JAWAB MODAL
+    ========================================================== -->
+    <div
+      class="modal-backdrop"
+      id="editorialPolicyModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="policyModalTitle"
+      hidden
+    >
+      <article class="reader-dialog policy-dialog">
+        <button
+          type="button"
+          class="modal-close-btn"
+          id="policyCloseBtn"
+          aria-label="Tutup pedoman redaksi"
+        >
+          &times;
+        </button>
+        <p class="section-eyebrow">Standar Publikasi OB-DPR</p>
+        <h2 id="policyModalTitle" class="reader-title">Pedoman Redaksi &amp; Hak Jawab</h2>
+        <div class="reader-body policy-body">
+          <p>
+            <strong>Prinsip Pemberitaan:</strong> Setiap informasi yang dipublikasikan OB-DPR (Obrolan Banser Daerah Pinggiran Rel) ditulis dengan pendekatan santai, komunikatif, dan mengutamakan kejelasan sumber serta konteks peristiwa.
+          </p>
+          <p>
+            <strong>Verifikasi &amp; Koreksi:</strong> Apabila terdapat kekeliruan data, penulisan nama, atau konteks informasi pada salah satu publikasi kami, pembaca berhak menyampaikan koreksi dan klarifikasi. Redaksi akan meninjau serta memperbarui artikel secara transparan.
+          </p>
+          <p>
+            <strong>Kontribusi Warga:</strong> Warga dan komunitas dipersilakan mengirimkan informasi kegiatan, cerita keseharian, maupun hak jawab melalui email resmi <a href="mailto:infokomjakartaselatan@gmail.com">infokomjakartaselatan@gmail.com</a> atau WhatsApp Live <a href="https://wa.me/62881023539243" target="_blank" rel="noopener noreferrer">+62 881-0235-39243</a>.
+          </p>
+          <p>
+            <strong>Alamat Sekretariat:</strong> Jl. Kalibata Timur I No.12 1, RT.1/RW.8, Kalibata, Kec. Pancoran, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12740.
+          </p>
+        </div>
+        <div class="reader-footer">
+          <button type="button" class="btn btn-forest" id="policyDismissBtn">
+            Mengerti
           </button>
         </div>
       </article>

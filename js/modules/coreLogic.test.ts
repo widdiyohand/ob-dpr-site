@@ -202,3 +202,76 @@ test('validateArticlePayload validates all starter seed articles cleanly', () =>
   }
 });
 
+import {
+  buildArticlePermalink,
+  buildSocialShareUrls,
+  filterPublishedArticles,
+  formatEditionDate,
+  parseArticleHashSlug,
+  pickRelatedArticles,
+} from './coreLogic.js';
+
+test('filterPublishedArticles filters by category, saved bookmarks, and search query', () => {
+  const sample = [
+    { id: 'a1', title: 'Kabar Pagi Pinggiran Rel', category: 'Berita', excerpt: 'Situasi lintasan.', authorName: 'Redaksi' },
+    { id: 'a2', title: 'Obrolan Warga Sore Hari', category: 'Komunitas', excerpt: 'Diskusi santai RT 01.', authorName: 'Banser' },
+    { id: 'a3', title: 'Catatan Ruang Publik', category: 'Opini', excerpt: 'Menjaga komunikasi positif.', authorName: 'Redaksi' },
+  ];
+
+  assert.equal(filterPublishedArticles(sample, { category: 'all' }).length, 3);
+  assert.deepEqual(
+    filterPublishedArticles(sample, { category: 'Komunitas' }).map((x) => x.id),
+    ['a2'],
+  );
+  assert.deepEqual(
+    filterPublishedArticles(sample, { category: 'saved', bookmarkedIds: ['a1', 'a3'] }).map((x) => x.id),
+    ['a1', 'a3'],
+  );
+  assert.deepEqual(
+    filterPublishedArticles(sample, { query: 'pinggiran' }).map((x) => x.id),
+    ['a1'],
+  );
+  assert.deepEqual(
+    filterPublishedArticles(sample, { category: 'saved', query: 'komunikasi', bookmarkedIds: ['a1', 'a3'] }).map((x) => x.id),
+    ['a3'],
+  );
+});
+
+test('parseArticleHashSlug, buildArticlePermalink, and buildSocialShareUrls produce safe URLs', () => {
+  assert.equal(parseArticleHashSlug('#artikel/kabar-pagi-kalibata'), 'kabar-pagi-kalibata');
+  assert.equal(parseArticleHashSlug('#artikel/bad/path'), null);
+  assert.equal(parseArticleHashSlug('#admin'), null);
+  assert.equal(
+    buildArticlePermalink('https://ob-dpr.web.app/#program', 'Kabar Pagi: Kalibata!'),
+    'https://ob-dpr.web.app/#artikel/kabar-pagi-kalibata',
+  );
+
+  const share = buildSocialShareUrls({
+    title: 'Kabar Pagi Kalibata',
+    url: 'https://ob-dpr.web.app/#artikel/kabar-pagi-kalibata',
+  });
+  assert.ok(share.whatsapp.startsWith('https://wa.me/?text='));
+  assert.ok(share.x.startsWith('https://twitter.com/intent/tweet?text='));
+  assert.ok(share.facebook.startsWith('https://www.facebook.com/sharer/sharer.php?u='));
+});
+
+test('pickRelatedArticles prioritizes same category and formatEditionDate outputs Indonesian date', () => {
+  const articles = [
+    { id: '1', category: 'Berita', title: 'A' },
+    { id: '2', category: 'Opini', title: 'B' },
+    { id: '3', category: 'Berita', title: 'C' },
+    { id: '4', category: 'Komunitas', title: 'D' },
+    { id: '5', category: 'Berita', title: 'E' },
+  ];
+  const related = pickRelatedArticles(articles, articles[0], 3);
+  assert.deepEqual(
+    related.map((x) => x.id),
+    ['3', '5', '2'],
+  );
+
+  const label = formatEditionDate(new Date('2026-08-17T08:00:00Z'));
+  assert.ok(label.length > 5);
+  assert.ok(label.includes('2026'));
+});
+
+
